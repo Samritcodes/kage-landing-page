@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0c1222"/>
+      <stop offset="100%" stop-color="#05070a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="72%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#2b7fff" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#a855f7" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#05070a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2b7fff"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="url(#bg)"/>
+  <rect width="960" height="600" fill="url(#glow1)"/>
+  <!-- subtle grid -->
+  <g stroke="#dfe7e0" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 120H960M0 240H960M0 360H960M0 480H960"/>
+    <path d="M160 0V600M320 0V600M480 0V600M640 0V600M800 0V600"/>
+  </g>
+  <!-- main browser frame -->
+  <rect x="76" y="74" width="620" height="408" rx="14" fill="#0b101b" stroke="#dfe7e0" stroke-opacity="0.16"/>
+  <rect x="76" y="74" width="620" height="36" rx="14" fill="#101828"/>
+  <circle cx="104" cy="92" r="5" fill="#ec4899"/>
+  <circle cx="122" cy="92" r="5" fill="#a855f7"/>
+  <circle cx="140" cy="92" r="5" fill="#2b7fff"/>
+  <rect x="172" y="84" width="220" height="16" rx="8" fill="#ffffff" fill-opacity="0.06"/>
+  <!-- dashboard KPIs -->
+  <rect x="108" y="136" width="170" height="92" rx="10" fill="#111a2c" stroke="#2b7fff" stroke-opacity="0.35"/>
+  <text x="126" y="166" fill="#8ea3c7" font-family="system-ui,sans-serif" font-size="13" letter-spacing="2">BLENDED ROAS</text>
+  <text x="126" y="206" fill="#f3f6f8" font-family="system-ui,sans-serif" font-size="34" font-weight="600">3.8x</text>
+  <rect x="296" y="136" width="170" height="92" rx="10" fill="#111a2c" stroke="#a855f7" stroke-opacity="0.35"/>
+  <text x="314" y="166" fill="#8ea3c7" font-family="system-ui,sans-serif" font-size="13" letter-spacing="2">GBP CALLS</text>
+  <text x="314" y="206" fill="#f3f6f8" font-family="system-ui,sans-serif" font-size="34" font-weight="600">+190%</text>
+  <rect x="484" y="136" width="180" height="92" rx="10" fill="#111a2c" stroke="#ec4899" stroke-opacity="0.35"/>
+  <text x="502" y="166" fill="#8ea3c7" font-family="system-ui,sans-serif" font-size="13" letter-spacing="2">WEB CVR</text>
+  <text x="502" y="206" fill="#f3f6f8" font-family="system-ui,sans-serif" font-size="34" font-weight="600">4.4%</text>
+  <!-- growth curve -->
+  <rect x="108" y="248" width="556" height="198" rx="10" fill="#0d1524" stroke="#dfe7e0" stroke-opacity="0.09"/>
+  <path d="M132 410 C 210 398, 250 356, 320 348 C 390 340, 445 288, 515 282 C 570 278, 610 264, 642 260" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="642" cy="260" r="7" fill="#ec4899"/>
+  <!-- floating mobile reel frame -->
+  <rect x="650" y="138" width="230" height="390" rx="22" fill="#090e18" stroke="#dfe7e0" stroke-opacity="0.22"/>
+  <rect x="668" y="162" width="194" height="270" rx="12" fill="url(#accent)" fill-opacity="0.16" stroke="url(#accent)" stroke-opacity="0.45"/>
+  <polygon points="750,276 750,318 786,297" fill="#dfe7e0"/>
+  <rect x="668" y="450" width="132" height="12" rx="6" fill="#dfe7e0" fill-opacity="0.65"/>
+  <rect x="668" y="472" width="184" height="10" rx="5" fill="#dfe7e0" fill-opacity="0.24"/>
+</svg>
