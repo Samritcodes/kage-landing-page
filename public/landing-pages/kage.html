@@ -37,7 +37,7 @@
   --ease-io:cubic-bezier(.65,0,.35,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; overflow-x:clip; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; }
 body{
   margin:0; background:var(--ink); color:var(--bone);
   font-family:'Onest',system-ui,-apple-system,'Helvetica Neue',sans-serif;
@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   position:fixed; inset:0; z-index:55; pointer-events:none;
   background:radial-gradient(125% 95% at 50% 42%, transparent 40%, rgba(2,4,6,.55) 100%);
 }
-.page{ position:relative; z-index:10; }
+.page{ position:relative; z-index:10; overflow-x:clip; max-width:100%; }
 
 /* ============================================================= type */
 .eyebrow{
@@ -676,8 +676,8 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
     display:flex; position:fixed; top:0; right:0; bottom:0; width:min(84vw,360px);
     padding:calc(var(--nav-h) + 28px) var(--pad) 34px; flex-direction:column; align-items:flex-start; gap:0;
     background:rgba(3,6,9,.98); border-left:1px solid var(--line-soft);
-    transform:translate3d(100%,0,0); opacity:0; visibility:hidden; pointer-events:none;
-    transition:transform .65s var(--ease-out), opacity .4s, visibility 0s linear .65s;
+    transform:translate3d(0,-12px,0); opacity:0; visibility:hidden; pointer-events:none;
+    transition:transform .45s var(--ease-out), opacity .35s, visibility 0s linear .45s;
   }
   .nav.menu-open .nav-links{
     transform:none; opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s;
@@ -6155,13 +6155,24 @@ function applyCamera() {
 const SECS = [].slice.call(document.querySelectorAll('[data-cam]'));
 let anchors = [], maxScroll = 1, activeSec = 0;
 function measure() {
+  const curY = scrollY;
   maxScroll = Math.max(1, document.documentElement.scrollHeight - vpH());
   anchors = SECS.map((el, i) => {
     if (i === 0) return 0;
     if (i === SECS.length - 1) return maxScroll;
-    return clamp(el.offsetTop + el.offsetHeight * .5 - vpH() * .5, 0, maxScroll);
+    const top = el.getBoundingClientRect().top + curY;
+    return clamp(top + el.offsetHeight * .5 - vpH() * .5, 0, maxScroll);
   });
   for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1);
+}
+let measureTimer = 0;
+function scheduleMeasure() {
+  if (measureTimer) return;
+  measureTimer = requestAnimationFrame(() => {
+    measureTimer = 0;
+    measure();
+    window.dispatchEvent(new Event('sn:relayout'));
+  });
 }
 function progressFor(y) {
   if (y <= anchors[0]) return 0;
@@ -7401,6 +7412,7 @@ function wireMediaGalleries() {
           cards.forEach(c => io.observe(c));
         }
       }
+      scheduleMeasure();
     }
 
     wireArrowChipRow(brandBar);
@@ -7693,6 +7705,7 @@ function wireMediaGalleries() {
         requestAnimationFrame(() => { ticking = false; updateCatNav(); });
       }, { passive: true });
       addEventListener('resize', updateCatNav, { passive: true });
+      addEventListener('sn:relayout', updateCatNav, { passive: true });
       updateCatNav();
     }
 
@@ -7791,6 +7804,14 @@ function fallback(err) {
 function start() {
   addEventListener('resize', () => { resize(); }, { passive: true });
   addEventListener('orientationchange', () => setTimeout(resize, 250));
+  addEventListener('load', scheduleMeasure, { passive: true });
+  document.addEventListener('load', e => {
+    if (e.target && e.target.tagName === 'IMG') scheduleMeasure();
+  }, true);
+  if (typeof ResizeObserver !== 'undefined') {
+    const pageEl = $('.page');
+    if (pageEl) new ResizeObserver(scheduleMeasure).observe(pageEl);
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { running = false; }
     else if (!running) { running = true; tPrev = performance.now(); queue(); }
@@ -7800,16 +7821,18 @@ function start() {
   const shot = Q.get('shot');
   if (shot !== null) {                       /* deterministic states for review */
     RIG.intro = 1; WORD.reveal = 1.2; fadeIn = 1; INTRO.t0 = 0;
+    document.body.classList.remove('is-locked');
+    preEl.classList.add('done');
+    measure();
     const n = clamp(parseInt(shot, 10) || 0, 0, SECS.length - 1);
     scrollTo(0, anchors[n]);
     RIG.smooth = RIG.prog = progressFor(anchors[n]);
     $$('[data-rv], .mask-line').forEach(e => e.classList.add('rv-in'));
-    document.body.classList.remove('is-locked');
-    preEl.classList.add('done');
   } else {
     preEl.classList.add('done');
     setTimeout(() => {
       document.body.classList.remove('is-locked');
+      measure();
       $('#hero').querySelectorAll('[data-rv], .mask-line').forEach((e, i) =>
         setTimeout(() => e.classList.add('rv-in'), REDUCE ? 0 : 120 + i * 95));
     }, REDUCE ? 0 : 340);
