@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SARGNEXUS Digital — Company Portfolio</title>
 <meta name="description" content="SARGNEXUS Digital — We help businesses get noticed, reach the right people, and turn online attention into real customers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SARGNEXUS Digital — Company Portfolio">
+<meta property="og:description" content="We help businesses get noticed, reach the right people, and turn online attention into real customers.">
+<meta property="og:image" content="secret-pathways-assets/portfolio/poster-01-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Split architectural wireframe-to-finished bedroom render with PureSpace Studio logo, service list, and Bhubaneswar contact footer">
 <link rel="icon" type="image/png" href="secret-pathways-assets/sargnexus_digital_icon.png">
 <link rel="stylesheet" href="secret-pathways-assets/fonts.css">
 <style>
@@ -28,7 +35,7 @@
   --ease-io:cubic-bezier(.65,0,.35,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; overflow-x:clip; }
 body{
   margin:0; background:var(--ink); color:var(--bone);
   font-family:'Onest',system-ui,-apple-system,'Helvetica Neue',sans-serif;
@@ -458,7 +465,7 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
   font-size:8.5px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--bone);
 }
 .sn-motion-stage{
-  position:absolute; inset:-6%; z-index:1; pointer-events:none;
+  position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden;
   transform:translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -7px), 0);
   transition:transform .55s var(--ease-out);
 }
@@ -1103,7 +1110,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 }
 
 /* ================================================= creative work showcase (vertical editorial) */
-.sn-showcase-sec{ padding-bottom:clamp(80px,11vh,140px); overflow:visible !important; }
+.sn-showcase-sec{ padding-bottom:clamp(80px,11vh,140px); overflow-x:clip !important; overflow-y:visible !important; }
 .sn-showcase-intro{
   display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
   gap:clamp(22px,4vw,64px); align-items:end; margin-bottom:clamp(32px,5vh,58px);
