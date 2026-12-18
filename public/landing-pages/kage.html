@@ -34,7 +34,7 @@ body{
   font-family:'Onest',system-ui,-apple-system,'Helvetica Neue',sans-serif;
   font-weight:300; font-size:16px; line-height:1.6;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
-  overflow-x:hidden;
+  overflow-x:clip;
 }
 body.is-locked{ overflow:hidden; height:100vh; }
 ::selection{ background:var(--vermilion); color:#fff; }
@@ -91,7 +91,7 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
   transition:transform .82s var(--ease-out), opacity .5s var(--ease-out);
   transition-delay:var(--word-delay,0ms);
 }
-.word-reveal.rv-in .word{ opacity:1; transform:none; }
+.word-reveal.rv-in .word, .rv-in .word-reveal .word{ opacity:1; transform:none; }
 
 /* ============================================================= preloader */
 #pre{
@@ -144,7 +144,7 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .brand-tx{ display:flex; flex-direction:column; line-height:1; gap:3px; }
 .brand-tx b{ font-size:12px; font-weight:500; letter-spacing:.26em; }
 .brand-tx i{ font-style:normal; font-size:8px; letter-spacing:.34em; color:var(--muted); }
-.nav-links{ display:flex; gap:clamp(14px,2.1vw,34px); margin-left:auto; }
+.nav-links{ display:flex; gap:clamp(10px,1.55vw,26px); margin-left:auto; }
 .nav-link{
   position:relative; font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
   color:var(--bone-dim); display:block; height:15px; line-height:15px; overflow:hidden;
@@ -255,7 +255,8 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
   -webkit-mask-image:linear-gradient(transparent, #000 44%);
           mask-image:linear-gradient(transparent, #000 44%);
 }
-#poster-showcase::before, #projects::before{ background:radial-gradient(108% 64% at 50% 50%, rgba(4,7,10,.78), rgba(4,7,10,.52) 50%, rgba(4,7,10,0)); }
+#creative-showcase::before{ background:radial-gradient(110% 62% at 50% 45%, rgba(4,7,10,.88), rgba(4,7,10,.58) 52%, rgba(4,7,10,.18) 85%, rgba(4,7,10,0)); }
+#projects::before{ background:radial-gradient(108% 64% at 50% 50%, rgba(4,7,10,.78), rgba(4,7,10,.52) 50%, rgba(4,7,10,0)); }
 #feedback::before{ background:radial-gradient(96% 64% at 50% 50%, rgba(4,7,10,.82), rgba(4,7,10,.56) 54%, rgba(4,7,10,0)); }
 #contact::before{ background:radial-gradient(88% 60% at 50% 46%, rgba(4,7,10,.56), rgba(4,7,10,.82) 60%, rgba(4,7,10,.92) 84%, rgba(4,7,10,0)); }
 .foot::before{
@@ -1101,6 +1102,437 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   padding:5px 10px; border:1px solid var(--line); background:rgba(223,231,224,.03);
 }
 
+/* ================================================= creative work showcase (vertical editorial) */
+.sn-showcase-sec{ padding-bottom:clamp(80px,11vh,140px); overflow:visible !important; }
+.sn-showcase-intro{
+  display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(22px,4vw,64px); align-items:end; margin-bottom:clamp(32px,5vh,58px);
+}
+.sn-showcase-intro h2{ max-width:13ch; }
+.sn-showcase-note{ display:flex; flex-direction:column; gap:14px; }
+.sn-showcase-note p{ margin:0; max-width:46ch; }
+
+/* Sticky Category Navigation + Progress Indicator */
+.sec > .sn-catnav-wrap,
+.sn-catnav-wrap{
+  position:sticky; top:var(--catnav-top, 0px); z-index:40; margin-inline:calc(var(--pad) * -1);
+  padding:14px var(--pad) 0;
+  background:rgba(5,7,10,.9); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft);
+  transition:top .42s var(--ease);
+}
+.sn-catnav-in{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-bottom:13px;
+}
+.sn-catlinks{ display:flex; flex-wrap:wrap; gap:10px clamp(16px,2.4vw,34px); }
+.sn-catlink{
+  font-size:10.5px; font-weight:500; letter-spacing:.19em; text-transform:uppercase;
+  color:var(--muted); padding:4px 0; border-bottom:1.5px solid transparent;
+  transition:color .3s var(--ease), border-color .3s;
+}
+.sn-catlink:hover, .sn-catlink.is-active{ color:var(--bone); border-color:var(--vermilion); }
+.sn-catmeta{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--bone-dim); }
+.sn-catprog{ width:100%; height:2px; background:var(--line-soft); overflow:hidden; }
+.sn-catprog i{
+  display:block; width:100%; height:100%;
+  background:linear-gradient(90deg, var(--vermilion), var(--ember));
+  transform-origin:left center; transform:scaleX(var(--sp, 0)); transition:transform .1s linear;
+}
+
+/* Shared Category Editorial Header (SAN numbered presentation structure) */
+.sn-cat-block{
+  padding-top:clamp(68px,10vh,120px); scroll-margin-top:84px;
+}
+.sn-cat-head{
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.88fr);
+  gap:clamp(24px,4.5vw,72px); align-items:end;
+  padding-bottom:clamp(28px,4.2vh,46px); margin-bottom:clamp(28px,4.5vh,48px);
+  border-bottom:1px solid var(--line-soft);
+}
+.sn-cat-kicker{
+  display:inline-flex; align-items:center; gap:12px; margin-bottom:12px;
+  font-size:11px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--vermilion);
+}
+.sn-cat-title{ font-size:clamp(28px,3.6vw,54px); font-weight:300; line-height:1.04; letter-spacing:-.025em; }
+.sn-cat-hook{
+  margin:14px 0 0; font-size:clamp(15px,1.2vw,19px); line-height:1.45; color:var(--bone);
+}
+.sn-cat-right{ display:flex; flex-direction:column; gap:16px; align-items:flex-start; }
+.sn-cat-desc{ margin:0; font-size:14px; line-height:1.7; color:#9da9a3; max-width:52ch; }
+.sn-cat-facts{ display:flex; flex-wrap:wrap; gap:8px; }
+.sn-cat-fact{
+  padding:5px 11px; border:1px solid var(--line-soft); border-radius:999px;
+  font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-dim);
+  background:rgba(223,231,224,.025);
+}
+
+/* Shared Image Mask Reveal */
+.sn-mask-frame{
+  position:relative; border-radius:14px; overflow:hidden;
+  border:1px solid rgba(223,231,224,.12); background:#070b14;
+  clip-path:inset(0 0 100% 0);
+  transition:clip-path .95s var(--ease-out), border-color .4s, transform .5s var(--ease-out);
+}
+.is-masked-in > .sn-mask-frame, .sn-mask-frame.is-masked-in{ clip-path:inset(0 0 0 0); }
+.sn-mask-frame img.sn-proj-still{
+  width:100%; height:100%; object-fit:cover; display:block;
+  transform:scale(1.07); transition:transform .9s var(--ease-out), filter .45s;
+}
+.is-masked-in img.sn-proj-still{ transform:scale(1); }
+
+/* 01 · VISUAL IDENTITY & GRAPHICS — Organized Brand & Set Poster Gallery */
+.sn-vi-filters{
+  display:flex; flex-direction:column; gap:14px;
+  padding:clamp(16px,2.2vw,24px); margin-bottom:clamp(26px,3.8vh,40px);
+  border:1px solid var(--line-soft); border-radius:14px;
+  background:rgba(7,10,18,.78);
+}
+.sn-vi-filter-row{
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px;
+}
+.sn-vi-filter-label{
+  min-width:64px; font-size:10px; font-weight:500; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--muted); margin-right:4px;
+}
+.sn-vi-chip{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:7px 13px; border-radius:999px;
+  border:1px solid var(--line); background:rgba(223,231,224,.03);
+  font-size:11.5px; color:var(--bone-dim);
+  transition:background .25s var(--ease), border-color .25s, color .25s, transform .2s;
+}
+.sn-vi-chip:hover{ border-color:rgba(43,127,255,.55); color:var(--bone); }
+.sn-vi-chip.is-active,
+.sn-vi-chip[aria-pressed="true"]{
+  background:linear-gradient(135deg, rgba(43,127,255,.22), rgba(168,85,247,.18));
+  border-color:var(--vermilion); color:#fff;
+}
+.sn-vi-chip:focus-visible{ outline:2px solid var(--vermilion); outline-offset:2px; }
+.sn-vi-chip-cnt{
+  font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums;
+}
+.sn-vi-chip[aria-pressed="true"] .sn-vi-chip-cnt{ color:rgba(223,231,224,.88); }
+.sn-vi-filter-status{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding-top:10px; border-top:1px solid var(--line-soft);
+  font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-dim);
+}
+.sn-vi-reset{
+  font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--vermilion);
+  padding:4px 10px; border:1px solid rgba(43,127,255,.4); border-radius:999px;
+}
+.sn-vi-reset:hover{ background:rgba(43,127,255,.15); color:#fff; }
+
+.sn-vi-spotlight{ margin-bottom:clamp(38px,5.5vh,62px); }
+.sn-vi-spotlight.is-hidden{ display:none; }
+.sn-vi-subhead{
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid var(--line-soft);
+}
+.sn-vi-subhead h4{
+  margin:0; font-size:clamp(18px,1.7vw,24px); font-weight:300; color:var(--bone); letter-spacing:-.015em;
+}
+.sn-vi-subhead span{
+  font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+}
+
+.sn-vi-blocks{ display:flex; flex-direction:column; gap:clamp(40px,6vh,68px); }
+.sn-vi-brand-block{ display:flex; flex-direction:column; gap:clamp(22px,3.2vh,34px); }
+.sn-vi-brand-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  padding-bottom:10px; border-bottom:1px solid var(--line);
+}
+.sn-vi-brand-head h4{
+  margin:0; font-size:clamp(20px,2vw,28px); font-weight:300; color:var(--bone); letter-spacing:-.018em;
+}
+.sn-vi-brand-head span{
+  font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--vermilion);
+}
+.sn-vi-set{ display:flex; flex-direction:column; gap:14px; }
+.sn-vi-set-label{
+  margin:0; font-size:13px; color:#9ba7a0;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.sn-vi-set-label b{
+  font-weight:500; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--bone);
+}
+.sn-vi-grid{
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(14px,1.9vw,24px); align-items:start;
+}
+.sn-vi-card{
+  cursor:pointer; display:flex; flex-direction:column; gap:10px;
+}
+.sn-vi-card:focus-visible{ outline:2px solid var(--vermilion); outline-offset:4px; border-radius:14px; }
+.sn-vi-card .sn-mask-frame{ aspect-ratio:auto; }
+.sn-vi-card .sn-mask-frame picture{ display:block; width:100%; }
+.sn-vi-card .sn-mask-frame img.sn-proj-still{
+  width:100%; height:auto; object-fit:contain; display:block;
+}
+.sn-vi-card:hover .sn-mask-frame{ border-color:rgba(43,127,255,.45); }
+.sn-vi-card:hover img.sn-proj-still{ transform:scale(1.015); }
+.sn-vi-badge{
+  position:absolute; top:10px; left:10px; z-index:3;
+  padding:4px 9px; border-radius:999px;
+  background:rgba(5,7,10,.78); border:1px solid rgba(223,231,224,.2);
+  font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--bone);
+}
+.sn-vi-meta{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.sn-vi-meta strong{ font-size:12.5px; font-weight:400; color:var(--bone); }
+.sn-vi-meta span{ font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
+.sn-vi-empty{
+  padding:32px; border:1px dashed var(--line); border-radius:12px; text-align:center; color:var(--bone-dim);
+}
+
+@media (max-width:1120px){
+  .sn-vi-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:760px){
+  .sn-vi-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:480px){
+  .sn-vi-grid{ grid-template-columns:1fr; }
+}
+
+/* 02 · MOTION & VIDEO — Selective Horizontal Reel Rail with Hover Preview */
+.sn-reel-controls{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px;
+}
+.sn-reel-nav{ display:flex; align-items:center; gap:10px; }
+.sn-arrow-btn{
+  width:38px; height:38px; border-radius:50%; border:1px solid var(--line);
+  display:grid; place-items:center; color:var(--bone); background:rgba(7,10,18,.8);
+  transition:background .3s, border-color .3s, color .3s, transform .25s;
+}
+.sn-arrow-btn:hover{ background:var(--bone); border-color:var(--bone); color:#05070a; transform:scale(1.05); }
+.sn-reel-prog{ width:min(220px,36vw); height:2px; background:var(--line-soft); overflow:hidden; }
+.sn-reel-prog i{
+  display:block; width:100%; height:100%; background:var(--vermilion);
+  transform-origin:left center; transform:scaleX(var(--rp, .25)); transition:transform .18s var(--ease);
+}
+.sn-reel-rail{
+  display:flex; gap:clamp(14px,1.8vw,24px); overflow-x:auto; scroll-snap-type:x mandatory;
+  padding-bottom:14px; scrollbar-width:thin; scrollbar-color:rgba(223,231,224,.22) transparent;
+}
+.sn-reel-rail::-webkit-scrollbar{ height:4px; }
+.sn-reel-rail::-webkit-scrollbar-thumb{ background:rgba(223,231,224,.22); border-radius:999px; }
+.sn-reel-item{
+  flex:0 0 clamp(220px, 23.5vw, 310px); scroll-snap-align:start;
+  cursor:pointer; display:flex; flex-direction:column; gap:10px;
+}
+.sn-reel-item .sn-mask-frame{ aspect-ratio:9/15; }
+.sn-reel-item:hover .sn-mask-frame{ border-color:rgba(43,127,255,.5); }
+.sn-proj-motion-layer{
+  position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0;
+  transition:opacity .4s var(--ease);
+}
+.sn-proj-motion-layer video{ width:100%; height:100%; object-fit:cover; display:block; }
+.sn-proj-motion-layer .sn-proj-reel-pan{
+  position:absolute; inset:-6%; background-size:cover; background-position:center;
+  animation:sn-reel-drift 5.2s ease-in-out infinite alternate;
+  animation-play-state:paused;
+}
+.sn-reel-item:hover .sn-proj-motion-layer{ opacity:1; }
+.sn-reel-item:hover .sn-proj-motion-layer .sn-proj-reel-pan{ animation-play-state:running; }
+@keyframes sn-reel-drift{
+  0%{ transform:scale(1.04) translate3d(0, 2%, 0); }
+  100%{ transform:scale(1.13) translate3d(0, -3%, 0); }
+}
+.sn-proj-scrim{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:linear-gradient(180deg, rgba(4,6,9,.16) 0%, transparent 40%, rgba(4,6,9,.72) 100%);
+}
+.sn-proj-top{
+  position:absolute; top:12px; left:12px; right:12px; z-index:3;
+  display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none;
+}
+.sn-proj-cat{
+  padding:4px 9px; border-radius:999px;
+  border:1px solid rgba(223,231,224,.22); background:rgba(5,7,10,.66);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  font-size:8.5px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--bone);
+}
+.sn-proj-play-btn{
+  position:relative; z-index:4; pointer-events:auto;
+  width:34px; height:34px; border-radius:50%;
+  border:1px solid rgba(223,231,224,.45); background:rgba(5,7,10,.68);
+  display:grid; place-items:center; transition:transform .3s, background .3s, border-color .3s;
+}
+.sn-proj-play-btn svg{ width:12px; height:12px; margin-left:1px; }
+.sn-proj-play-btn:hover{ transform:scale(1.1); background:var(--vermilion); border-color:#fff; }
+.sn-reel-badge{
+  position:absolute; left:12px; bottom:12px; z-index:3; pointer-events:none;
+  font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--bone-dim);
+  opacity:0; transform:translateY(4px); transition:opacity .3s, transform .35s var(--ease-out);
+}
+.sn-reel-item:hover .sn-reel-badge{ opacity:1; transform:none; }
+
+/* 03 · DIGITAL EXPERIENCES — Browser + Mobile Device Stage */
+.sn-web-showcase{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:clamp(18px,2.8vw,40px); align-items:stretch;
+}
+.sn-web-stage-card{
+  border:1px solid var(--line-soft); border-radius:16px; background:rgba(6,9,15,.84);
+  padding:clamp(18px,2.6vw,32px); display:flex; flex-direction:column; gap:18px;
+  transition:border-color .4s var(--ease);
+}
+.sn-web-stage-card:hover{ border-color:rgba(43,127,255,.38); }
+.sn-device-duo{
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr) 152px; gap:16px; align-items:end;
+}
+.sn-browser-mock{
+  border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#070b14;
+  box-shadow:0 24px 54px rgba(0,0,0,.72);
+}
+.sn-browser-body{ height:clamp(220px,30vw,340px); overflow:hidden; position:relative; }
+.sn-browser-body img{ width:100%; height:auto; display:block; transition:transform 9s ease-in-out; }
+.sn-web-stage-card:hover .sn-browser-body img{ transform:translateY(-48%); }
+.sn-mobile-mock{
+  border:1px solid rgba(223,231,224,.24); border-radius:18px; overflow:hidden; background:#05070a;
+  box-shadow:0 20px 44px rgba(0,0,0,.78); padding:6px;
+}
+.sn-mobile-screen{
+  aspect-ratio:9/17; border-radius:12px; overflow:hidden; background:#070b14;
+}
+.sn-mobile-screen img{ width:100%; height:100%; object-fit:cover; object-position:center top; }
+.sn-web-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:auto; }
+.sn-web-foot h4{ margin:0 0 4px; font-size:clamp(18px,1.5vw,23px); font-weight:400; }
+.sn-web-foot p{ margin:0; font-size:13px; color:#9da9a3; max-width:44ch; }
+
+/* 04 · CAMPAIGNS & CONCEPTS — Editorial Storytelling Spreads */
+.sn-camp-grid{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,2.8vw,40px);
+}
+.sn-camp-story{
+  display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:clamp(16px,2.2vw,28px);
+  align-items:center; padding:clamp(16px,2.2vw,26px);
+  border:1px solid var(--line-soft); border-radius:14px; background:rgba(6,9,15,.78);
+  cursor:pointer; transition:border-color .4s var(--ease), transform .45s var(--ease-out);
+}
+.sn-camp-story:hover{ border-color:rgba(43,127,255,.42); transform:translateY(-3px); }
+.sn-camp-story .sn-mask-frame{ aspect-ratio:4/5; }
+.sn-camp-body{ display:flex; flex-direction:column; gap:10px; }
+.sn-camp-body span.k{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--vermilion); }
+.sn-camp-body h4{ margin:0; font-size:clamp(18px,1.45vw,22px); font-weight:400; line-height:1.22; }
+.sn-camp-body p{ margin:0; font-size:13px; line-height:1.65; color:#9da9a3; }
+.sn-camp-cta{ margin-top:4px; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--bone); }
+
+/* Repeated Editorial CTA Band & Technology Marquee & Floating Contact */
+.sn-cta-band{
+  margin-top:clamp(44px,6.5vh,76px); padding:clamp(24px,3.2vw,38px);
+  border:1px solid var(--line-soft); border-radius:14px; background:rgba(6,9,15,.72);
+  display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+}
+.sn-cta-band h3{ margin:6px 0 0; font-size:clamp(20px,2.1vw,30px); font-weight:300; }
+.sn-marquee-wrap{
+  margin-top:clamp(48px,7vh,88px); padding:20px 0;
+  border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft);
+  overflow:hidden; position:relative;
+}
+.sn-marquee-label{
+  display:block; margin-bottom:12px; font-size:9.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted);
+}
+.sn-marquee-track{
+  display:flex; gap:28px; width:max-content;
+  animation:sn-marquee 34s linear infinite;
+}
+.sn-marquee-wrap:hover .sn-marquee-track{ animation-play-state:paused; }
+.sn-marquee-item{
+  font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--bone-dim);
+  white-space:nowrap; display:inline-flex; align-items:center; gap:28px;
+}
+.sn-marquee-item::after{
+  content:''; width:4px; height:4px; border-radius:50%; background:var(--vermilion); opacity:.7;
+}
+@keyframes sn-marquee{
+  from{ transform:translate3d(0,0,0); }
+  to{ transform:translate3d(-50%,0,0); }
+}
+
+.sn-float-wa{
+  position:fixed; right:clamp(16px,2.6vw,34px); bottom:22px; z-index:44;
+  display:inline-flex; align-items:center; gap:9px; padding:10px 16px; border-radius:999px;
+  border:1px solid rgba(43,127,255,.45); background:rgba(7,10,18,.88);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  color:var(--bone); font-size:10px; font-weight:500; letter-spacing:.18em; text-transform:uppercase;
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
+  transition:transform .35s var(--ease-out), border-color .3s, background .3s;
+}
+.sn-float-wa:hover{ transform:translateY(-2px); border-color:var(--bone); background:rgba(14,20,34,.96); }
+.sn-float-wa i{ width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 10px rgba(34,197,94,.7); }
+
+/* E · 5-Part Case Study Overlay */
+#sn-case-modal{ z-index:99; background:rgba(3,5,10,.91); }
+.sn-case-card{
+  width:min(1140px, 100%); max-height:92vh; overflow-y:auto; overscroll-behavior:contain;
+  border:1px solid var(--line); background:linear-gradient(180deg, rgba(10,14,22,.98), rgba(5,7,10,.99));
+  padding:clamp(20px,3vw,38px); box-shadow:0 40px 100px rgba(0,0,0,.88);
+  transform:scale(.97) translateY(14px); opacity:0;
+  transition:transform .42s var(--ease-out), opacity .34s var(--ease);
+}
+#sn-case-modal.is-open .sn-case-card{ transform:none; opacity:1; }
+.sn-case-grid{
+  display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:clamp(22px,3.6vw,48px); align-items:start; margin-top:20px;
+}
+.sn-case-stage{
+  border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#05070a; position:relative;
+}
+.sn-case-stage img{ width:100%; max-height:66vh; object-fit:contain; display:block; background:#05070a; }
+.sn-case-stage .sn-web-modal-scroll{ max-height:60vh; }
+.sn-case-stage .sn-web-modal-scroll img{ object-fit:initial; max-height:none; }
+.sn-case-video-launch{
+  position:absolute; inset:0; display:grid; place-items:center;
+  background:linear-gradient(180deg, rgba(4,6,9,.12), rgba(4,6,9,.68));
+}
+.sn-case-play-pill{
+  display:inline-flex; align-items:center; gap:10px; padding:12px 22px; border-radius:999px;
+  background:rgba(5,7,10,.82); border:1px solid rgba(223,231,224,.45);
+  backdrop-filter:blur(10px); color:#fff; font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+  transition:transform .35s var(--ease-out), background .3s, border-color .3s;
+}
+.sn-case-play-pill:hover{ transform:scale(1.05); background:var(--vermilion); border-color:#fff; }
+.sn-case-story{ display:flex; flex-direction:column; gap:16px; }
+.sn-case-story h2{ font-size:clamp(24px,2.4vw,36px); font-weight:300; line-height:1.1; }
+.sn-case-client{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--bone-dim); }
+.sn-case-block h4{
+  margin:0 0 5px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--vermilion);
+}
+.sn-case-block p{ margin:0; font-size:13.5px; line-height:1.66; color:#adb9b2; }
+.sn-case-delivs{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.sn-case-delivs li{ font-size:13px; color:var(--bone-dim); padding-left:14px; position:relative; }
+.sn-case-delivs li::before{
+  content:''; position:absolute; left:0; top:9px; width:5px; height:1px; background:var(--vermilion);
+}
+.sn-case-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
+.sn-case-foot{
+  display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+  margin-top:24px; padding-top:16px; border-top:1px solid var(--line-soft);
+}
+
+@media (max-width:1080px){
+  .sn-showcase-intro, .sn-cat-head, .sn-web-showcase, .sn-camp-grid, .sn-case-grid{ grid-template-columns:1fr; }
+  .sn-vi-card{ grid-column:span 6; }
+}
+@media (max-width:720px){
+  .sn-device-duo{ grid-template-columns:1fr; }
+  .sn-mobile-mock{ max-width:190px; }
+  .sn-camp-story{ grid-template-columns:1fr; }
+}
+@media (max-width:640px){
+  .sn-vi-card{ grid-column:span 12; }
+  .sn-reel-item{ flex:0 0 74vw; }
+  .sn-catmeta{ display:none; }
+  .sn-float-wa span{ display:none; }
+}
+@media (prefers-reduced-motion:reduce){
+  .sn-mask-frame{ clip-path:none !important; }
+  .sn-mask-frame img.sn-proj-still{ transform:none !important; transition:none !important; }
+  .sn-vi-chip, .sn-vi-card, .sn-modal, .sn-media-modal{ transition:none !important; }
+  .sn-proj-motion-layer{ display:none; }
+  .sn-marquee-track{ animation:none; flex-wrap:wrap; width:auto; gap:12px 22px; }
+}
+
 /* ================================================= our creative approach */
 .sn-approach{
   position:relative; margin-top:clamp(72px,11vh,136px);
@@ -1519,6 +1951,12 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .sn-media-controls{
   width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
 }
+.sn-poster-caption{
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 2px 2px; border-top:1px solid var(--line-soft);
+}
+.sn-poster-caption strong{ font-size:14px; font-weight:400; color:var(--bone); }
+.sn-poster-caption span{ font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
 
 @media (max-width:1180px){
   .sn-poster-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -1566,9 +2004,9 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   <nav class="nav-links" id="navlinks">
     <a class="nav-link" href="#who-we-are" data-cursor><span>Who We Are</span><span class="alt">01</span></a>
     <a class="nav-link" href="#capabilities" data-cursor><span>Capabilities</span><span class="alt">02</span></a>
+    <a class="nav-link" href="#creative-showcase" data-cursor><span>Work</span><span class="alt">03</span></a>
     <a class="nav-link" href="#showreel" data-open-showreel="true" data-cursor><span>Videos</span><span class="alt">11</span></a>
-    <a class="nav-link" href="#poster-showcase" data-cursor><span>Posters</span><span class="alt">03</span></a>
-    <a class="nav-link" href="#projects" data-cursor><span>Approach</span><span class="alt">04</span></a>
+    <a class="nav-link" href="#projects" data-cursor><span>Process</span><span class="alt">04</span></a>
     <a class="nav-link" href="#feedback" data-cursor><span>Feedback</span><span class="alt">05</span></a>
     <a class="nav-link" href="#contact" data-cursor><span>Contact</span><span class="alt">06</span></a>
   </nav>
@@ -1601,12 +2039,12 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
         <span class="tx"><b>Who We Are</b><p>Identity, mission, and creative philosophy.</p></span></a>
       <a class="chip" href="#capabilities" data-chip="1" data-rv="up" data-cursor><span class="num">02</span>
         <span class="tx"><b>Capabilities</b><p>Social, web, ads, branding, video, and SEO.</p></span></a>
-      <a class="chip" href="#poster-showcase" data-chip="2" data-rv="up" data-cursor><span class="num">03</span>
-        <span class="tx"><b>Posters</b><p>5 graphic design and campaign posters.</p></span></a>
+      <a class="chip" href="#creative-showcase" data-chip="2" data-rv="up" data-cursor><span class="num">03</span>
+        <span class="tx"><b>Creative Work</b><p>Visual identity, motion, web &amp; campaigns.</p></span></a>
       <a class="chip" href="#projects" data-chip="3" data-rv="up" data-cursor><span class="num">04</span>
-        <span class="tx"><b>Showcase</b><p>Campaigns, web &amp; 11-video showreel.</p></span></a>
+        <span class="tx"><b>Process</b><p>Discover, strategize, create, and grow.</p></span></a>
       <a class="chip" href="#contact" data-chip="4" data-rv="up" data-cursor><span class="num">05</span>
-        <span class="tx"><b>Contact</b><p>Approach, direct channels, and inquiry.</p></span></a>
+        <span class="tx"><b>Contact</b><p>Direct channels and project inquiry.</p></span></a>
     </div>
   </div>
 
@@ -1770,43 +2208,424 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   </div>
 </section>
 
-<!-- ============================================================ GRAPHIC DESIGN & POSTER CREATIVES -->
-<section class="sec" id="poster-showcase" data-cam="3">
+<!-- ============================================================ CREATIVE PORTFOLIO EXPERIENCE -->
+<section class="sec sn-showcase-sec" id="creative-showcase" data-cam="3">
   <div class="sec-head" data-rv="fade">
-    <span class="k"><b>03</b> — Graphic Design &amp; Poster Creatives</span><span class="rule"></span><span class="k">5 Posters</span>
+    <span class="k"><b>03</b> — Creative Work Showcase</span><span class="rule"></span><span class="k">4 Disciplines · Real Work</span>
   </div>
-  <div class="sn-sec-intro">
-    <h2 class="display h-sec" data-rv="up">Graphic Design &amp; Poster Creatives</h2>
-    <p class="body-lg" data-rv="up">We design creative and visually distinctive posters tailored to individual client requirements, campaign objectives, brand guidelines, and target audiences. Every design balances visual communication, typography, and brand consistency.</p>
+  <div class="sn-showcase-intro">
+    <h2 class="display h-sec" data-rv="up">Work crafted to be experienced.</h2>
+    <div class="sn-showcase-note" data-rv="up">
+      <p class="body-lg">Every project starts with a strategic idea—shaped into visual identities, vertical video stories, custom web builds, and focused advertising campaigns.</p>
+    </div>
   </div>
-  <div class="sn-poster-grid" id="poster-gallery" data-rv="up">
-    <article class="sn-poster-card" data-poster-idx="0" data-cursor role="button" tabindex="0" aria-label="View Poster Design 01">
-      <img src="secret-pathways-assets/portfolio/poster-01.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1SUYKjg-9xZJt16u6--kmou3QEmzTK2JQ&sz=w1600'" alt="Poster Design 01" loading="lazy" decoding="async">
-      <div class="sn-poster-foot"><span>Poster 01</span><span>Expand ↗</span></div>
-    </article>
-    <article class="sn-poster-card" data-poster-idx="1" data-cursor role="button" tabindex="0" aria-label="View Poster Design 02">
-      <img src="secret-pathways-assets/portfolio/poster-02.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1J7knTwCZeeek5O8LVXh6Hetw7Ndlf_8Z&sz=w1600'" alt="Poster Design 02" loading="lazy" decoding="async">
-      <div class="sn-poster-foot"><span>Poster 02</span><span>Expand ↗</span></div>
-    </article>
-    <article class="sn-poster-card" data-poster-idx="2" data-cursor role="button" tabindex="0" aria-label="View Poster Design 03">
-      <img src="secret-pathways-assets/portfolio/poster-03.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=16MJR7oglXPd1GhDRbKz3mC_Cnqnw-cA-&sz=w1600'" alt="Poster Design 03" loading="lazy" decoding="async">
-      <div class="sn-poster-foot"><span>Poster 03</span><span>Expand ↗</span></div>
-    </article>
-    <article class="sn-poster-card" data-poster-idx="3" data-cursor role="button" tabindex="0" aria-label="View Poster Design 04">
-      <img src="secret-pathways-assets/portfolio/poster-04.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1DdqBY2p-I6K80XqTUXWmfzyQbfmvNIUM&sz=w1600'" alt="Poster Design 04" loading="lazy" decoding="async">
-      <div class="sn-poster-foot"><span>Poster 04</span><span>Expand ↗</span></div>
-    </article>
-    <article class="sn-poster-card" data-poster-idx="4" data-cursor role="button" tabindex="0" aria-label="View Poster Design 05">
-      <img src="secret-pathways-assets/portfolio/poster-05.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1LUlNpvIghJS5Qu_ByjWV_9tTm-zmbPz9&sz=w1600'" alt="Poster Design 05" loading="lazy" decoding="async">
-      <div class="sn-poster-foot"><span>Poster 05</span><span>Expand ↗</span></div>
-    </article>
+
+  <!-- Sticky Category Navigation -->
+  <div class="sn-catnav-wrap" id="sn-catnav">
+    <div class="sn-catnav-in">
+      <nav class="sn-catlinks" aria-label="Creative showcase categories">
+        <a class="sn-catlink is-active" href="#cat-visual-identity" data-cat-link="cat-visual-identity" data-cursor>01 · Visual Identity</a>
+        <a class="sn-catlink" href="#cat-motion-video" data-cat-link="cat-motion-video" data-cursor>02 · Motion &amp; Video</a>
+        <a class="sn-catlink" href="#cat-digital-experiences" data-cat-link="cat-digital-experiences" data-cursor>03 · Digital Experiences</a>
+        <a class="sn-catlink" href="#cat-campaigns" data-cat-link="cat-campaigns" data-cursor>04 · Campaigns</a>
+      </nav>
+      <span class="sn-catmeta" id="sn-cat-status">01 / 04 · Visual Identity</span>
+    </div>
+    <div class="sn-catprog" aria-hidden="true"><i id="sn-cat-prog"></i></div>
+  </div>
+
+  <!-- 01 · VISUAL IDENTITY & GRAPHICS -->
+  <div class="sn-cat-block" id="cat-visual-identity" data-cat-section>
+    <span id="poster-showcase" style="position:relative;top:-84px"></span>
+    <div class="sn-cat-head" data-rv="up">
+      <div>
+        <span class="sn-cat-kicker">01 / 04 — Visual Identity &amp; Graphics</span>
+        <h3 class="display sn-cat-title">Artwork Built to Stand Out.</h3>
+        <p class="sn-cat-hook">Posters, carousels and ads created for interior studios and healthcare brands.</p>
+      </div>
+      <div class="sn-cat-right">
+        <p class="sn-cat-desc">Every layout preserves original composition and typography across full-frame portrait posters, carousel slides, brand cards, and illustrated campaign graphics.</p>
+        <div class="sn-cat-facts">
+          <span class="sn-cat-fact">Uncropped Formats</span>
+          <span class="sn-cat-fact">Brand &amp; Type Filters</span>
+        </div>
+        <button type="button" class="sn-btn-ghost" id="sn-vi-open-lightbox" data-cursor>Open Poster Lightbox ↗</button>
+      </div>
+    </div>
+
+    <!-- TODO(owner): Confirm brand assignment for Unassigned posters (13, 14, 17, 19) and public display approval for PureSpace Studio, NJ Interior, and Sunita's Physiotherapy Clinic & Rehabilitation Center -->
+    <div class="sn-vi-filters" id="sn-vi-filters" aria-label="Poster gallery filters">
+      <div class="sn-vi-filter-row" role="group" aria-label="Filter by brand" id="sn-filter-brands"></div>
+      <div class="sn-vi-filter-row" role="group" aria-label="Filter by type" id="sn-filter-types"></div>
+      <div class="sn-vi-filter-status">
+        <span id="sn-vi-count" aria-live="polite">Showing 25 posters</span>
+        <button type="button" class="sn-vi-reset" id="sn-vi-reset" hidden data-cursor>Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="sn-vi-spotlight" id="sn-vi-spotlight">
+      <div class="sn-vi-subhead">
+        <h4>Selected First Impression</h4>
+        <span>Best Posters Ranked First</span>
+      </div>
+      <div class="sn-vi-grid" id="sn-vi-top-grid"></div>
+    </div>
+
+    <div class="sn-vi-blocks" id="sn-poster-gallery"></div>
+
+    <div class="sn-cta-band" data-rv="fade">
+      <div>
+        <span class="k">Poster &amp; Identity Work</span>
+        <strong>Need posters like these? Let's talk</strong>
+      </div>
+      <div class="sn-cta-actions">
+        <a class="sn-btn-primary" href="#contact" data-cursor>Contact Studio ↗</a>
+        <a class="sn-btn-ghost" href="https://wa.me/918917237415?text=Hi%20SARGNEXUS%20Digital%2C%20I%20would%20like%20to%20discuss%20posters%20and%20brand%20creatives." target="_blank" rel="noopener noreferrer" data-cursor>WhatsApp Studio ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 · MOTION & VIDEO -->
+  <div class="sn-cat-block" id="cat-motion-video" data-cat-section>
+    <div class="sn-cat-head" data-rv="up">
+      <div>
+        <span class="sn-cat-kicker">02 / 04 — Motion &amp; Video</span>
+        <h3 class="display sn-cat-title">Short-Form Stories Built for Retention.</h3>
+        <p class="sn-cat-hook">Cinematic edits, architectural reels, promotional films, and motion-led brand storytelling across 11 video productions.</p>
+      </div>
+      <div class="sn-cat-right">
+        <p class="sn-cat-desc">Hover any reel on desktop for a subtle motion preview, tap quick-play for full playback, or open a featured project case study to explore the creative direction.</p>
+        <div class="sn-cat-facts">
+          <span class="sn-cat-fact">11 Video Productions</span>
+          <span class="sn-cat-fact">9:16 Vertical &amp; Brand Promos</span>
+          <span class="sn-cat-fact">Clients: Iconic Interiors · KD Infratech · Sunita's Clinic</span>
+        </div>
+        <button type="button" class="sn-btn-ghost" data-open-showreel="true" data-cursor>Explore All 11 Films ↗</button>
+      </div>
+    </div>
+
+    <div class="sn-reel-controls">
+      <div class="sn-reel-nav">
+        <button type="button" class="sn-arrow-btn" id="sn-reel-prev" aria-label="Scroll video gallery left" data-cursor>←</button>
+        <button type="button" class="sn-arrow-btn" id="sn-reel-next" aria-label="Scroll video gallery right" data-cursor>→</button>
+        <span class="eyebrow" id="sn-reel-hint" style="margin-left:6px">Scroll or drag through all 11 reels</span>
+      </div>
+      <div class="sn-reel-prog" aria-hidden="true"><i id="sn-reel-prog"></i></div>
+    </div>
+
+    <div class="sn-reel-rail" id="sn-reel-rail" tabindex="0" aria-label="11 video production showcase">
+      <article class="sn-reel-item" data-case-idx="2" data-cursor role="button" tabindex="0" aria-label="Sculpted Entryway Reveal — Open Case Study">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-01.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1kszHgjICS4rBsm5jeo8cYhqETERSEfwt&sz=w1200'" alt="Video 01 — Sculpted Entryway Reveal" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-01.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">01 · Case Study</span><button type="button" class="sn-proj-play-btn" data-quick-video="0" aria-label="Play Video 01" data-cursor><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></button></div>
+          <span class="sn-reel-badge">Motion Preview · Click for Case Study ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Sculpted Entryway Reveal</h4><span>Iconic Interiors</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-video-idx="1" data-cursor role="button" tabindex="0" aria-label="Play Video Project 02">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-02.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1r7_mHPkSl-SmPIeFCRc5Ngvgxf_YMT6T&sz=w1200'" alt="Video 02 — Ambient Ceiling Walkthrough" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-02.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">02 · Reel</span><span class="sn-proj-play-btn" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></span></div>
+          <span class="sn-reel-badge">Tap to Play Full Reel ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Ceiling &amp; Lighting Cut</h4><span>Interior Reel</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-case-idx="4" data-cursor role="button" tabindex="0" aria-label="Geometric Lighting Walkthrough — Open Case Study">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-03.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1csWEETWRDjf2EE1bTQeFcwLajwfvv66y&sz=w1200'" alt="Video 03 — Geometric Lighting Walkthrough" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-03.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">03 · Case Study</span><button type="button" class="sn-proj-play-btn" data-quick-video="2" aria-label="Play Video 03" data-cursor><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></button></div>
+          <span class="sn-reel-badge">Motion Preview · Click for Case Study ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Geometric LED Walkthrough</h4><span>Cinematic Edit</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-video-idx="3" data-cursor role="button" tabindex="0" aria-label="Play Video Project 04">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-04.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=17TuopZefywOtKI2AAUq6Vq1t9xgu97jL&sz=w1200'" alt="Video 04 — Site Transformation Cut" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-04.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">04 · Reel</span><span class="sn-proj-play-btn" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></span></div>
+          <span class="sn-reel-badge">Tap to Play Full Reel ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Site Progress Transition</h4><span>Short-Form Edit</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-case-idx="9" data-cursor role="button" tabindex="0" aria-label="Sunita's Clinic Exterior Promo — Open Case Study">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-05.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1UqtC3b74eiOCQ7_62SPjLLIyNQDJUEU5&sz=w1200'" alt="Video 05 — Sunita's Physiotherapy Clinic Promo" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-05.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">05 · Case Study</span><button type="button" class="sn-proj-play-btn" data-quick-video="4" aria-label="Play Video 05" data-cursor><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></button></div>
+          <span class="sn-reel-badge">Motion Preview · Click for Case Study ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Clinic Elevation Feature</h4><span>Sunita's Clinic</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-case-idx="5" data-cursor role="button" tabindex="0" aria-label="Iconic Interiors Concept Storyboard Film — Open Case Study">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-06.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1CF1i07JP6fpd1IgLbT55lYxAO2F_MR9a&sz=w1200'" alt="Video 06 — Iconic Interiors Concept Film" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-06.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">06 · Case Study</span><button type="button" class="sn-proj-play-btn" data-quick-video="5" aria-label="Play Video 06" data-cursor><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></button></div>
+          <span class="sn-reel-badge">Motion Preview · Click for Case Study ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Animated Storyboard Film</h4><span>Iconic Interiors</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-video-idx="6" data-cursor role="button" tabindex="0" aria-label="Play Video Project 07">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-07.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1Fljj5Eei-wHMjPhNnAc5CqdbgQqznKAN&sz=w1200'" alt="Video 07 — Before and After Transformation" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-07.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">07 · Reel</span><span class="sn-proj-play-btn" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></span></div>
+          <span class="sn-reel-badge">Tap to Play Full Reel ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Interior Before / After</h4><span>Short-Form Cut</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-video-idx="7" data-cursor role="button" tabindex="0" aria-label="Play Video Project 08">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-08.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1FspFos1zr5BHfkfIVkU94hDqTIySbwGc&sz=w1200'" alt="Video 08 — Commercial Approach Sequence" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-08.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">08 · Reel</span><span class="sn-proj-play-btn" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></span></div>
+          <span class="sn-reel-badge">Tap to Play Full Reel ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Exterior Approach Cut</h4><span>Promotional Video</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-video-idx="8" data-cursor role="button" tabindex="0" aria-label="Play Video Project 09">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-09.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=13Ec41MHoJ5qyRBbzS1gymVmA_4A99ofn&sz=w1200'" alt="Video 09 — Lounge Lighting Showcase" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-09.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">09 · Reel</span><span class="sn-proj-play-btn" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></span></div>
+          <span class="sn-reel-badge">Tap to Play Full Reel ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Lounge Lighting Reveal</h4><span>Cinematic Edit</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-video-idx="9" data-cursor role="button" tabindex="0" aria-label="Play Video Project 10">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-10.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1Yx22K3bNOLc48F3tAhSgrTf83kP-fbtX&sz=w1200'" alt="Video 10 — Countdown Interior Transition" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-10.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">10 · Reel</span><span class="sn-proj-play-btn" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></span></div>
+          <span class="sn-reel-badge">Tap to Play Full Reel ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Modern Suite Reveal</h4><span>Instagram Reel</span></div>
+      </article>
+
+      <article class="sn-reel-item" data-case-idx="7" data-cursor role="button" tabindex="0" aria-label="KD Infratech Identity Reel — Open Case Study">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-11.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=15MwRreBnPgEXigYBf2Omr1JOBmQfKFn9&sz=w1200'" alt="Video 11 — KD Infratech Corporate Identity" loading="lazy" decoding="async">
+          <div class="sn-proj-motion-layer" aria-hidden="true"><div class="sn-proj-reel-pan" style="background-image:url('secret-pathways-assets/portfolio/video-11.jpg')"></div></div>
+          <div class="sn-proj-scrim"></div>
+          <div class="sn-proj-top"><span class="sn-proj-cat">11 · Case Study</span><button type="button" class="sn-proj-play-btn" data-quick-video="10" aria-label="Play Video 11" data-cursor><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#dfe7e0"/></svg></button></div>
+          <span class="sn-reel-badge">Motion Preview · Click for Case Study ↗</span>
+        </div>
+        <div class="sn-vi-meta"><h4>Corporate Identity Reel</h4><span>KD Infratech Pvt. Ltd.</span></div>
+      </article>
+    </div>
+
+    <!-- Repeated CTA Band 1 -->
+    <div class="sn-cta-band" data-rv="up">
+      <div>
+        <span class="eyebrow">Ready to collaborate?</span>
+        <h3>Have a project in mind?</h3>
+      </div>
+      <a class="sn-btn-ghost" href="#contact" data-cursor>Start a Conversation ↗</a>
+    </div>
+  </div>
+
+  <!-- 03 · DIGITAL EXPERIENCES -->
+  <div class="sn-cat-block" id="cat-digital-experiences" data-cat-section>
+    <div class="sn-cat-head" data-rv="up">
+      <div>
+        <span class="sn-cat-kicker">03 / 04 — Digital Experiences</span>
+        <h3 class="display sn-cat-title">Interfaces Engineered for Clarity &amp; Speed.</h3>
+        <p class="sn-cat-hook">Custom company websites, conversion-first landing systems, and interactive WebGL experiences across desktop and mobile.</p>
+      </div>
+      <div class="sn-cat-right">
+        <p class="sn-cat-desc">Designed with responsive layout architecture, clear typography, and intuitive user paths—presented with live desktop and mobile previews.</p>
+        <div class="sn-cat-facts">
+          <span class="sn-cat-fact">2 Flagship Builds</span>
+          <span class="sn-cat-fact">Desktop + Mobile Responsive</span>
+          <span class="sn-cat-fact">Live: sargnexus.digital</span>
+        </div>
+        <button type="button" class="sn-btn-ghost" data-case-idx="0" data-cursor>View Case Study ↗</button>
+      </div>
+    </div>
+
+    <div class="sn-web-showcase" data-rv="up">
+      <article class="sn-web-stage-card">
+        <div class="sn-device-duo">
+          <div class="sn-browser-mock">
+            <div class="sn-web-chrome"><i></i><i></i><i></i><span>https://sargnexus.digital</span></div>
+            <div class="sn-browser-body">
+              <img src="secret-pathways-assets/portfolio/sargnexus-site-scroll.jpg" onerror="this.onerror=null;this.src='secret-pathways-assets/portfolio/sargnexus-site-hero.png'" alt="sargnexus.digital desktop website preview" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="sn-mobile-mock" aria-hidden="true">
+            <div class="sn-mobile-screen">
+              <img src="secret-pathways-assets/portfolio/sargnexus-site-hero.png" alt="" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </div>
+        <div class="sn-web-foot">
+          <div>
+            <h4>SARGNEXUS Digital Flagship</h4>
+            <p>Full-stack agency website balancing bold hero storytelling with structured services and direct client onboarding.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="sn-btn-ghost" data-case-idx="0" data-cursor>Case Study ↗</button>
+            <a class="sn-btn-primary" href="https://sargnexus.digital" target="_blank" rel="noopener noreferrer" data-cursor>Visit Live ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="sn-web-stage-card">
+        <div class="sn-mask-frame is-masked-in" style="aspect-ratio:16/10">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/sargnexus-site-hero.png" alt="SARGNEXUS 3D Interactive Portfolio Architecture" loading="lazy" decoding="async">
+        </div>
+        <div class="sn-web-foot">
+          <div>
+            <h4>Interactive 3D Agency Experience</h4>
+            <p>Three.js sanctuary environment synchronized with chapter-driven editorial storytelling and integrated media lightboxes.</p>
+          </div>
+          <button type="button" class="sn-btn-ghost" data-case-idx="11" data-cursor>View Case Study ↗</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 04 · CAMPAIGNS & CONCEPTS -->
+  <div class="sn-cat-block" id="cat-campaigns" data-cat-section>
+    <div class="sn-cat-head" data-rv="up">
+      <div>
+        <span class="sn-cat-kicker">04 / 04 — Campaigns &amp; Concepts</span>
+        <h3 class="display sn-cat-title">The Thinking Behind Every Visual.</h3>
+        <p class="sn-cat-hook">Strategic creative direction pairing cultural cues, strong visual metaphors, and cohesive storytelling across campaigns.</p>
+      </div>
+      <div class="sn-cat-right">
+        <p class="sn-cat-desc">Rather than producing isolated ads, we build memorable narrative hooks—uniting architectural linework, editorial metaphors, and storytelling films under clear brand objectives.</p>
+        <div class="sn-cat-facts">
+          <span class="sn-cat-fact">4 Campaign Studies</span>
+          <span class="sn-cat-fact">Creative Direction &amp; Storytelling</span>
+          <span class="sn-cat-fact">Brands: PureSpace Studio · Iconic Interiors</span>
+        </div>
+        <button type="button" class="sn-btn-ghost" data-case-idx="6" data-cursor>Explore the Work ↗</button>
+      </div>
+    </div>
+
+    <div class="sn-camp-grid" data-rv="up">
+      <article class="sn-camp-story" data-case-idx="1" data-cursor role="button" tabindex="0">
+        <div class="sn-mask-frame is-masked-in">
+          <picture><source srcset="secret-pathways-assets/portfolio/poster-01-grid.webp" type="image/webp"><img class="sn-proj-still" src="secret-pathways-assets/portfolio/poster-01.jpg" width="800" height="1000" alt="PureSpace Blueprint to Reality Campaign" loading="lazy" decoding="async"></picture>
+        </div>
+        <div class="sn-camp-body">
+          <span class="k">Concept 01 · PureSpace Studio</span>
+          <h4>Blueprint Unrolled Into Reality</h4>
+          <p>Visualizes end-to-end execution by unrolling architectural linework directly into a warmly lit bedroom space.</p>
+          <span class="sn-camp-cta">Read 5-Part Case Study ↗</span>
+        </div>
+      </article>
+
+      <article class="sn-camp-story" data-case-idx="6" data-cursor role="button" tabindex="0">
+        <div class="sn-mask-frame is-masked-in">
+          <picture><source srcset="secret-pathways-assets/portfolio/poster-04-grid.webp" type="image/webp"><img class="sn-proj-still" src="secret-pathways-assets/portfolio/poster-04.jpg" width="800" height="1000" alt="PureSpace Times of Bhubaneswar Campaign" loading="lazy" decoding="async"></picture>
+        </div>
+        <div class="sn-camp-body">
+          <span class="k">Concept 02 · PureSpace Studio</span>
+          <h4>The Times of Bhubaneswar Broadsheet</h4>
+          <p>Anchors regional credibility across Odisha using a playful front-page newspaper delivery metaphor paired with finished living room work.</p>
+          <span class="sn-camp-cta">Read 5-Part Case Study ↗</span>
+        </div>
+      </article>
+
+      <article class="sn-camp-story" data-case-idx="3" data-cursor role="button" tabindex="0">
+        <div class="sn-mask-frame is-masked-in">
+          <picture><source srcset="secret-pathways-assets/portfolio/poster-02-grid.webp" type="image/webp"><img class="sn-proj-still" src="secret-pathways-assets/portfolio/poster-02.jpg" width="800" height="1000" alt="PureSpace Masterpiece Served in Style" loading="lazy" decoding="async"></picture>
+        </div>
+        <div class="sn-camp-body">
+          <span class="k">Concept 03 · PureSpace Studio</span>
+          <h4>Culinary Cloche Metaphor</h4>
+          <p>Positions modular kitchen craft under a sculpted gold serving cloche to create an unmistakable visual hook in crowded social feeds.</p>
+          <span class="sn-camp-cta">Read 5-Part Case Study ↗</span>
+        </div>
+      </article>
+
+      <article class="sn-camp-story" data-case-idx="5" data-cursor role="button" tabindex="0">
+        <div class="sn-mask-frame is-masked-in">
+          <img class="sn-proj-still" src="secret-pathways-assets/portfolio/video-06.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1CF1i07JP6fpd1IgLbT55lYxAO2F_MR9a&sz=w1200'" alt="Iconic Interiors Animated Concept Story" loading="lazy" decoding="async">
+        </div>
+        <div class="sn-camp-body">
+          <span class="k">Concept 04 · Iconic Interiors</span>
+          <h4>Animated Pre-Build Consultation</h4>
+          <p>Uses expressive animated character storytelling to communicate design collaboration before construction begins.</p>
+          <span class="sn-camp-cta">Read 5-Part Case Study ↗</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Subtle Technology & Creative Tool Marquee (Verified Stack) -->
+    <div class="sn-marquee-wrap" aria-label="Technologies and creative tools used at SARGNEXUS Digital">
+      <span class="sn-marquee-label">Creative &amp; Engineering Stack</span>
+      <div class="sn-marquee-track">
+        <span class="sn-marquee-item">Figma</span>
+        <span class="sn-marquee-item">Adobe Photoshop</span>
+        <span class="sn-marquee-item">Illustrator</span>
+        <span class="sn-marquee-item">After Effects</span>
+        <span class="sn-marquee-item">Premiere Pro</span>
+        <span class="sn-marquee-item">DaVinci Resolve</span>
+        <span class="sn-marquee-item">React</span>
+        <span class="sn-marquee-item">Next.js</span>
+        <span class="sn-marquee-item">TypeScript</span>
+        <span class="sn-marquee-item">Three.js / WebGL</span>
+        <span class="sn-marquee-item">Tailwind CSS</span>
+        <span class="sn-marquee-item">Meta Ads Manager</span>
+        <span class="sn-marquee-item">Google Ads</span>
+        <span class="sn-marquee-item">Google Analytics 4</span>
+        <span class="sn-marquee-item" aria-hidden="true">Figma</span>
+        <span class="sn-marquee-item" aria-hidden="true">Adobe Photoshop</span>
+        <span class="sn-marquee-item" aria-hidden="true">Illustrator</span>
+        <span class="sn-marquee-item" aria-hidden="true">After Effects</span>
+        <span class="sn-marquee-item" aria-hidden="true">Premiere Pro</span>
+        <span class="sn-marquee-item" aria-hidden="true">DaVinci Resolve</span>
+        <span class="sn-marquee-item" aria-hidden="true">React</span>
+        <span class="sn-marquee-item" aria-hidden="true">Next.js</span>
+        <span class="sn-marquee-item" aria-hidden="true">TypeScript</span>
+        <span class="sn-marquee-item" aria-hidden="true">Three.js / WebGL</span>
+        <span class="sn-marquee-item" aria-hidden="true">Tailwind CSS</span>
+        <span class="sn-marquee-item" aria-hidden="true">Meta Ads Manager</span>
+        <span class="sn-marquee-item" aria-hidden="true">Google Ads</span>
+        <span class="sn-marquee-item" aria-hidden="true">Google Analytics 4</span>
+      </div>
+    </div>
+
+    <!-- Repeated CTA Band 2 -->
+    <div class="sn-cta-band" data-rv="up">
+      <div>
+        <span class="eyebrow">SARGNEXUS Digital · Studio</span>
+        <h3>Let's create something meaningful.</h3>
+      </div>
+      <a class="sn-btn-primary" href="#contact" data-cursor>Let's Build Your Next Big Idea ↗</a>
+    </div>
   </div>
 </section>
 
-<!-- ============================================================ FEATURED WORK & OUR CREATIVE APPROACH -->
+<!-- ============================================================ FEATURED WORK & 4-STEP CREATIVE PROCESS -->
 <section class="sec" id="projects" data-cam="4">
   <div class="sec-head" data-rv="fade">
-    <span class="k"><b>04</b> — Featured Work</span><span class="rule"></span><span class="k">Discover · Experience · Explore</span>
+    <span class="k"><b>04</b> — Featured Work &amp; Process</span><span class="rule"></span><span class="k">Discover · Experience · Explore</span>
   </div>
   <div class="cards" id="cards">
     <!-- 01 · Campaign Creatives — The Living Campaign Canvas -->
@@ -1820,18 +2639,18 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
         </div>
         <div class="sn-canvas-stack" aria-hidden="true">
           <div class="sn-stack-layer sn-stack-layer--left">
-            <img src="secret-pathways-assets/portfolio/poster-02.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1J7knTwCZeeek5O8LVXh6Hetw7Ndlf_8Z&sz=w1200'" alt="" loading="lazy" decoding="async">
+            <picture><source srcset="secret-pathways-assets/portfolio/poster-02-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-02.jpg" width="800" height="1000" alt="" loading="lazy" decoding="async"></picture>
           </div>
           <div class="sn-stack-layer sn-stack-layer--right">
-            <img src="secret-pathways-assets/portfolio/poster-04.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1DdqBY2p-I6K80XqTUXWmfzyQbfmvNIUM&sz=w1200'" alt="" loading="lazy" decoding="async">
+            <picture><source srcset="secret-pathways-assets/portfolio/poster-04-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-04.jpg" width="800" height="1000" alt="" loading="lazy" decoding="async"></picture>
           </div>
           <div class="sn-stack-layer sn-stack-layer--mid">
-            <img src="secret-pathways-assets/portfolio/poster-03.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=16MJR7oglXPd1GhDRbKz3mC_Cnqnw-cA-&sz=w1200'" alt="" loading="lazy" decoding="async">
+            <picture><source srcset="secret-pathways-assets/portfolio/poster-03-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-03.jpg" width="800" height="1000" alt="" loading="lazy" decoding="async"></picture>
           </div>
           <div class="sn-stack-front" id="sn-campaign-rotator">
-            <div class="sn-stack-slide is-active"><img src="secret-pathways-assets/portfolio/poster-01.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1SUYKjg-9xZJt16u6--kmou3QEmzTK2JQ&sz=w1200'" alt="Campaign poster creative preview 1" decoding="async"></div>
-            <div class="sn-stack-slide"><img src="secret-pathways-assets/portfolio/poster-05.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1LUlNpvIghJS5Qu_ByjWV_9tTm-zmbPz9&sz=w1200'" alt="Campaign poster creative preview 2" loading="lazy" decoding="async"></div>
-            <div class="sn-stack-slide"><img src="secret-pathways-assets/portfolio/poster-02.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1J7knTwCZeeek5O8LVXh6Hetw7Ndlf_8Z&sz=w1200'" alt="Campaign poster creative preview 3" loading="lazy" decoding="async"></div>
+            <div class="sn-stack-slide is-active"><picture><source srcset="secret-pathways-assets/portfolio/poster-01-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-01.jpg" width="800" height="1000" alt="Campaign creative preview 1" loading="lazy" decoding="async"></picture></div>
+            <div class="sn-stack-slide"><picture><source srcset="secret-pathways-assets/portfolio/poster-05-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-05.jpg" width="800" height="1000" alt="Campaign creative preview 2" loading="lazy" decoding="async"></picture></div>
+            <div class="sn-stack-slide"><picture><source srcset="secret-pathways-assets/portfolio/poster-02-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-02.jpg" width="800" height="1000" alt="Campaign creative preview 3" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <span class="sn-card-hover-cta" aria-hidden="true">View Gallery ↗</span>
@@ -1886,19 +2705,20 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     </article>
   </div>
 
-  <!-- OUR CREATIVE APPROACH -->
+  <!-- OUR 4-STEP CREATIVE PROCESS -->
   <div class="sn-approach" id="creative-approach">
     <div class="sn-approach-head" data-rv="fade">
-      <span class="k">Our Creative Approach</span><span class="rule"></span><span class="k k--dim">01 — 03 · Process</span>
+      <span class="k">Creative Process</span><span class="rule"></span><span class="k k--dim">01 — 04 · Methodology</span>
     </div>
     <div class="sn-approach-grid">
       <div class="sn-approach-intro" data-rv="up">
-        <h2 class="display sn-approach-title">Good work begins with understanding.</h2>
-        <p class="sn-approach-lead">We believe meaningful digital experiences are built through collaboration, thoughtful planning, and creativity. Every project begins with understanding the client's vision and transforms into a solution tailored to their goals.</p>
+        <h2 class="display sn-approach-title" data-rv="up">Good work begins with understanding.</h2>
+        <p class="sn-approach-lead">Every campaign, visual identity, video, and web experience follows a connected four-step studio workflow.</p>
         <div class="sn-approach-index" aria-hidden="true">
-          <span><i></i>01 Understand</span>
-          <span><i></i>02 Create</span>
-          <span><i></i>03 Refine &amp; Deliver</span>
+          <span><i></i>01 Discover</span>
+          <span><i></i>02 Strategize</span>
+          <span><i></i>03 Create</span>
+          <span><i></i>04 Grow</span>
         </div>
       </div>
 
@@ -1907,9 +2727,8 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
           <div class="sn-stage-rail" aria-hidden="true"><span class="sn-stage-dot"></span></div>
           <div class="sn-stage-num">01</div>
           <div class="sn-stage-body">
-            <h3>Understand</h3>
-            <p>Every project starts with understanding the client's vision, business objectives, target audience, and specific requirements.</p>
-            <p>We take the time to understand the brand before deciding on the creative direction.</p>
+            <h3>Discover</h3>
+            <p>Understand the brand, audience, and objective before deciding on any visual or media format.</p>
           </div>
         </article>
 
@@ -1917,9 +2736,8 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
           <div class="sn-stage-rail" aria-hidden="true"><span class="sn-stage-dot"></span></div>
           <div class="sn-stage-num">02</div>
           <div class="sn-stage-body">
-            <h3>Create</h3>
-            <p>From brand identities and digital experiences to video production and campaign creatives, we develop solutions that align with each client's objectives and creative direction.</p>
-            <p>Our focus is on creating meaningful work that communicates effectively and feels authentic to the brand.</p>
+            <h3>Strategize</h3>
+            <p>Develop the core concept, creative direction, messaging hierarchy, and execution plan.</p>
           </div>
         </article>
 
@@ -1927,9 +2745,17 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
           <div class="sn-stage-rail" aria-hidden="true"><span class="sn-stage-dot"></span></div>
           <div class="sn-stage-num">03</div>
           <div class="sn-stage-body">
-            <h3>Refine &amp; Deliver</h3>
-            <p>We refine every detail, incorporate client feedback, and ensure the final deliverables meet the project's requirements.</p>
-            <p>Our goal is to deliver polished, purposeful creative work with attention to quality and consistency.</p>
+            <h3>Create</h3>
+            <p>Transform the idea into refined graphic systems, short-form films, and responsive digital experiences.</p>
+          </div>
+        </article>
+
+        <article class="sn-approach-stage" data-rv="up">
+          <div class="sn-stage-rail" aria-hidden="true"><span class="sn-stage-dot"></span></div>
+          <div class="sn-stage-num">04</div>
+          <div class="sn-stage-body">
+            <h3>Grow</h3>
+            <p>Deliver, refine with feedback, and optimize performance across live customer touchpoints.</p>
           </div>
         </article>
       </div>
@@ -2030,10 +2856,6 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     <h2 class="display h-sec" data-rv="up" style="writing-mode:horizontal-tb; font-size:clamp(30px,4vw,60px)">Why Businesses Choose SARGNEXUS Digital.</h2>
     <div class="gate-copy">
       <p class="lead" data-rv="up">SARGNEXUS Digital unites strategy, creative production, web engineering, SEO, and paid media into one accountable team.</p>
-      <a class="cta" href="#sn-inquiry-form" data-rv="fade" data-cursor>
-        <i></i><span>Get a Free Quote</span>
-        <svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="#dfe7e0" stroke-width="1.3"/></svg>
-      </a>
     </div>
   </div>
 
@@ -2163,8 +2985,8 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     <div><h4>Portfolio</h4><ul>
       <li><a href="#who-we-are" data-cursor>01 · Who We Are</a></li>
       <li><a href="#capabilities" data-cursor>02 · Capabilities</a></li>
-      <li><a href="#poster-showcase" data-cursor>03 · Poster Designs</a></li>
-      <li><a href="#projects" data-cursor>04 · Featured Showcase</a></li>
+      <li><a href="#creative-showcase" data-cursor>03 · Creative Showcase</a></li>
+      <li><a href="#projects" data-cursor>04 · Featured &amp; Process</a></li>
       <li><a href="#feedback" data-cursor>05 · Feedback</a></li>
       <li><a href="#contact" data-cursor>06 · Contact</a></li>
     </ul></div>
@@ -2197,6 +3019,55 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 
 <div class="rail" id="rail"></div>
 
+<a class="sn-float-wa" href="https://wa.me/918917237415" target="_blank" rel="noopener noreferrer" aria-label="Chat with SARGNEXUS Digital on WhatsApp" data-cursor>
+  <i></i><span>WhatsApp Studio</span>
+</a>
+
+<!-- 5-part project case study overlay -->
+<div class="sn-media-modal" id="sn-case-modal" role="dialog" aria-modal="true" aria-labelledby="sn-case-title">
+  <div class="sn-case-card">
+    <div class="sn-modal-top">
+      <span class="eyebrow" id="sn-case-cat" style="color:var(--vermilion)">Case Study</span>
+      <button type="button" class="sn-modal-close" id="sn-case-close" aria-label="Close case study" data-cursor>×</button>
+    </div>
+    <div class="sn-case-grid">
+      <div class="sn-case-stage" id="sn-case-stage"></div>
+      <div class="sn-case-story">
+        <div>
+          <div class="sn-case-client" id="sn-case-client">Client</div>
+          <h2 class="display" id="sn-case-title">Project Name</h2>
+        </div>
+        <div class="sn-case-block">
+          <h4>01 · The Idea</h4>
+          <p id="sn-case-idea"></p>
+        </div>
+        <div class="sn-case-block">
+          <h4>02 · The Approach</h4>
+          <p id="sn-case-approach"></p>
+        </div>
+        <div class="sn-case-block">
+          <h4>03 · The Execution</h4>
+          <p id="sn-case-execution"></p>
+        </div>
+        <div class="sn-case-block">
+          <h4>04 · The Deliverables</h4>
+          <ul class="sn-case-delivs" id="sn-case-delivs"></ul>
+        </div>
+        <div class="sn-case-block">
+          <h4>05 · The Outcome</h4>
+          <p id="sn-case-outcome"></p>
+        </div>
+        <div class="sn-case-actions" id="sn-case-actions"></div>
+      </div>
+    </div>
+    <div class="sn-case-foot">
+      <button type="button" class="sn-btn-ghost" id="sn-case-prev" data-cursor>← Previous Project</button>
+      <span class="eyebrow" id="sn-case-counter">01 / 12</span>
+      <button type="button" class="sn-btn-ghost" id="sn-case-next" data-cursor>Next Project →</button>
+    </div>
+  </div>
+</div>
+
 <!-- immersive campaign creatives gallery modal -->
 <div class="sn-modal" id="sn-modal" role="dialog" aria-modal="true" aria-labelledby="sn-modal-title">
   <div class="sn-campaign-card">
@@ -2209,25 +3080,29 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
       <button type="button" class="sn-modal-close" id="sn-modal-close" aria-label="Close campaign gallery" data-cursor>×</button>
     </div>
     <div class="sn-campaign-grid">
-      <article class="sn-campaign-item" data-poster-idx="0" data-cursor role="button" tabindex="0" aria-label="Inspect Campaign Creative 01">
-        <img src="secret-pathways-assets/portfolio/poster-01.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1SUYKjg-9xZJt16u6--kmou3QEmzTK2JQ&sz=w1600'" alt="Campaign Creative 01" loading="lazy" decoding="async">
-        <div class="sn-campaign-cap"><span>01 · Social Campaigns</span><span>Inspect ↗</span></div>
+      <article class="sn-campaign-item" data-poster-id="poster-01" data-cursor role="button" tabindex="0" aria-label="Inspect PureSpace Studio Promotional poster">
+        <picture><source srcset="secret-pathways-assets/portfolio/poster-01-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-01.jpg" width="800" height="1000" alt="Split architectural wireframe-to-finished bedroom render with PureSpace Studio logo" loading="lazy" decoding="async"></picture>
+        <div class="sn-campaign-cap"><span>PureSpace Studio</span><span>Promotional poster</span></div>
       </article>
-      <article class="sn-campaign-item" data-poster-idx="1" data-cursor role="button" tabindex="0" aria-label="Inspect Campaign Creative 02">
-        <img src="secret-pathways-assets/portfolio/poster-02.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1J7knTwCZeeek5O8LVXh6Hetw7Ndlf_8Z&sz=w1600'" alt="Campaign Creative 02" loading="lazy" decoding="async">
-        <div class="sn-campaign-cap"><span>02 · Brand Creatives</span><span>Inspect ↗</span></div>
+      <article class="sn-campaign-item" data-poster-id="poster-02" data-cursor role="button" tabindex="0" aria-label="Inspect PureSpace Studio Ad graphic">
+        <picture><source srcset="secret-pathways-assets/portfolio/poster-02-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-02.jpg" width="800" height="1000" alt="Lit modular kitchen served under a gold cloche on green backdrop" loading="lazy" decoding="async"></picture>
+        <div class="sn-campaign-cap"><span>PureSpace Studio</span><span>Ad graphic</span></div>
       </article>
-      <article class="sn-campaign-item" data-poster-idx="2" data-cursor role="button" tabindex="0" aria-label="Inspect Campaign Creative 03">
-        <img src="secret-pathways-assets/portfolio/poster-03.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=16MJR7oglXPd1GhDRbKz3mC_Cnqnw-cA-&sz=w1600'" alt="Campaign Creative 03" loading="lazy" decoding="async">
-        <div class="sn-campaign-cap"><span>03 · Meta &amp; Google Ads</span><span>Inspect ↗</span></div>
+      <article class="sn-campaign-item" data-poster-id="poster-06" data-cursor role="button" tabindex="0" aria-label="Inspect Sunita's Physiotherapy Clinic Promotional poster">
+        <picture><source srcset="secret-pathways-assets/portfolio/poster-06-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-06.jpg" width="800" height="1000" alt="Physiotherapist assisting patient knee rehabilitation with clinic branding" loading="lazy" decoding="async"></picture>
+        <div class="sn-campaign-cap"><span>Sunita's Physiotherapy Clinic</span><span>Promotional poster</span></div>
       </article>
-      <article class="sn-campaign-item" data-poster-idx="3" data-cursor role="button" tabindex="0" aria-label="Inspect Campaign Creative 04">
-        <img src="secret-pathways-assets/portfolio/poster-04.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1DdqBY2p-I6K80XqTUXWmfzyQbfmvNIUM&sz=w1600'" alt="Campaign Creative 04" loading="lazy" decoding="async">
-        <div class="sn-campaign-cap"><span>04 · Brand Creatives</span><span>Inspect ↗</span></div>
+      <article class="sn-campaign-item" data-poster-id="poster-20" data-cursor role="button" tabindex="0" aria-label="Inspect NJ Interior Ad graphic">
+        <picture><source srcset="secret-pathways-assets/portfolio/poster-20-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-20.jpg" width="800" height="1000" alt="Purple-and-amber illustrated bedroom gaming concept with NJ Interior logo" loading="lazy" decoding="async"></picture>
+        <div class="sn-campaign-cap"><span>NJ Interior</span><span>Ad graphic</span></div>
       </article>
-      <article class="sn-campaign-item" data-poster-idx="4" data-cursor role="button" tabindex="0" aria-label="Inspect Campaign Creative 05">
-        <img src="secret-pathways-assets/portfolio/poster-05.jpg" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1LUlNpvIghJS5Qu_ByjWV_9tTm-zmbPz9&sz=w1600'" alt="Campaign Creative 05" loading="lazy" decoding="async">
-        <div class="sn-campaign-cap"><span>05 · Social Campaigns</span><span>Inspect ↗</span></div>
+      <article class="sn-campaign-item" data-poster-id="poster-10" data-cursor role="button" tabindex="0" aria-label="Inspect NJ Interior Carousel slide">
+        <picture><source srcset="secret-pathways-assets/portfolio/poster-10-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-10.jpg" width="800" height="1000" alt="Blurred dining interior cover with NJ Interior emblem and carousel CTA" loading="lazy" decoding="async"></picture>
+        <div class="sn-campaign-cap"><span>NJ Interior</span><span>Carousel slide</span></div>
+      </article>
+      <article class="sn-campaign-item" data-poster-id="poster-18" data-cursor role="button" tabindex="0" aria-label="Inspect NJ Interior Brand card">
+        <picture><source srcset="secret-pathways-assets/portfolio/poster-18-grid.webp" type="image/webp"><img src="secret-pathways-assets/portfolio/poster-18.jpg" width="800" height="1000" alt="Illuminated monolith brand card with circular NJ Interior crest and contact details" loading="lazy" decoding="async"></picture>
+        <div class="sn-campaign-cap"><span>NJ Interior</span><span>Brand card</span></div>
       </article>
     </div>
   </div>
@@ -2371,15 +3246,19 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 <div class="sn-media-modal" id="sn-poster-modal" role="dialog" aria-modal="true" aria-labelledby="sn-poster-title">
   <div class="sn-media-shell">
     <div class="sn-media-bar">
-      <span class="eyebrow" id="sn-poster-title" style="color:var(--bone)">Poster Design 01 / 05</span>
+      <span class="eyebrow" id="sn-poster-title" style="color:var(--bone)">01 / 25</span>
       <button type="button" class="sn-modal-close" id="sn-poster-close" aria-label="Close poster view" data-cursor>×</button>
     </div>
-    <div class="sn-poster-frame-wrap">
-      <img id="sn-poster-img" src="" alt="Poster Design Preview">
+    <div class="sn-poster-frame-wrap" id="sn-poster-swipe">
+      <img id="sn-poster-img" src="" alt="Poster Preview">
+    </div>
+    <div class="sn-poster-caption">
+      <strong id="sn-poster-brand">Brand</strong>
+      <span id="sn-poster-type">Type</span>
     </div>
     <div class="sn-media-controls">
       <button type="button" class="sn-btn-ghost" id="sn-poster-prev" data-cursor>← Prev</button>
-      <a class="sn-btn-ghost" id="sn-poster-ext" href="#" target="_blank" rel="noreferrer" data-cursor>Open Full File ↗</a>
+      <a class="sn-btn-ghost" id="sn-poster-ext" href="#" target="_blank" rel="noopener noreferrer" data-cursor>Open Full File ↗</a>
       <button type="button" class="sn-btn-ghost" id="sn-poster-next" data-cursor>Next →</button>
     </div>
   </div>
@@ -5211,8 +6090,8 @@ const CAM = [
   { p: [  0.0, 4.05, 13.6 ], t: [  0.0, 6.60, -18.0 ], fov: 36 },  /* 0 hero        */
   { p: [ -5.6, 2.35, 11.6 ], t: [  1.2, 5.60, -14.0 ], fov: 48 },  /* 1 who we are  */
   { p: [  1.2, 3.60,  2.2 ], t: [ -0.6, 7.50, -22.0 ], fov: 40 },  /* 2 capabilities*/
-  { p: [  2.2, 3.10, -5.2 ], t: [ -1.2, 7.80, -24.0 ], fov: 45 },  /* 3 posters     */
-  { p: [  5.2, 2.10, -7.8 ], t: [ -2.6, 7.40, -25.0 ], fov: 46 },  /* 4 showcase    */
+  { p: [  3.4, 2.95, -2.4 ], t: [ -1.4, 7.40, -22.0 ], fov: 44 },  /* 3 showcase    */
+  { p: [  5.2, 2.10, -7.8 ], t: [ -2.6, 7.40, -25.0 ], fov: 46 },  /* 4 process     */
   { p: [ -2.8, 4.60, -11.5 ], t: [  0.4, 9.20, -30.0 ], fov: 44 }, /* 5 feedback    */
   { p: [  0.0, 7.60, -16.0 ], t: [  0.0, 13.0, -40.0 ], fov: 42 }, /* 6 contact     */
   { p: [  0.0, 10.5, -20.0 ], t: [  0.0, 3.00, -34.0 ], fov: 46 }  /* 7 footer      */
@@ -5347,6 +6226,7 @@ function wireReveals() {
 function splitHeadingWords() {
   if (REDUCE) return;
   $$('h1.display, h2.display').forEach(heading => {
+    if (heading.closest('.sn-modal, .sn-media-modal, .sn-case-modal')) return;
     const lines = heading.querySelectorAll('.mask-line');
     const targets = lines.length ? [].slice.call(lines) : [heading];
     targets.forEach(target => {
@@ -5506,7 +6386,7 @@ function wireHeroExit() {
 function wireNav() {
   let last = 0;
   const rail = $('#rail');
-  const names = ['SARGNEXUS Digital', '01 · Who We Are', '02 · Capabilities', '03 · Poster Designs', '04 · Work & Approach', '05 · Feedback', '06 · Contact', 'Footer'];
+  const names = ['SARGNEXUS Digital', '01 · Who We Are', '02 · Capabilities', '03 · Creative Showcase', '04 · Featured & Process', '05 · Feedback', '06 · Contact', 'Footer'];
   SECS.forEach((s, i) => {
     const b = document.createElement('button');
     b.innerHTML = '<i></i>'; b.title = names[i] || '';
@@ -5554,6 +6434,10 @@ function wireNav() {
        the moment the sheet closes and the bar blinks away under the thumb */
     nav.classList.toggle('hide',
       !nav.classList.contains('menu-open') && y > last + 4 && y > vpH() * .8);
+    document.documentElement.style.setProperty(
+      '--catnav-top',
+      nav.classList.contains('stuck') && !nav.classList.contains('hide') ? 'var(--nav-h)' : '0px'
+    );
     last = y;
     const a = Math.round(progressFor(y));
     if (a !== activeSec) {
@@ -6028,21 +6912,91 @@ function wireMediaGalleries() {
     '1Yx22K3bNOLc48F3tAhSgrTf83kP-fbtX',
     '15MwRreBnPgEXigYBf2Omr1JOBmQfKFn9'
   ];
-  const POSTER_IDS = [
-    '1SUYKjg-9xZJt16u6--kmou3QEmzTK2JQ',
-    '1J7knTwCZeeek5O8LVXh6Hetw7Ndlf_8Z',
-    '16MJR7oglXPd1GhDRbKz3mC_Cnqnw-cA-',
-    '1DdqBY2p-I6K80XqTUXWmfzyQbfmvNIUM',
-    '1LUlNpvIghJS5Qu_ByjWV_9tTm-zmbPz9'
+
+  const BRANDS = [
+    'PureSpace Studio',
+    'NJ Interior',
+    "Sunita's Physiotherapy Clinic & Rehabilitation Center"
+  ];
+  const TYPES = [
+    'Promotional poster',
+    'Social creative',
+    'Carousel slide',
+    'Ad graphic',
+    'Brand card'
+  ];
+  const POSTERS = [
+    { id: 'poster-01', brand: 'PureSpace Studio', type: 'Promotional poster', industry: 'Interior design', setId: 'purespace-campaign', setTitle: 'PureSpace Studio — Brand & Interior Campaign', setNote: 'Architectural interior design concepts and regional brand awareness posters.', rank: 1, w: 800, h: 1000, lw: 1600, lh: 2000, alt: 'Split architectural wireframe-to-finished bedroom render with PureSpace Studio logo, service list, and Bhubaneswar contact footer' },
+    { id: 'poster-02', brand: 'PureSpace Studio', type: 'Ad graphic', industry: 'Interior design', setId: 'purespace-campaign', setTitle: 'PureSpace Studio — Brand & Interior Campaign', setNote: 'Architectural interior design concepts and regional brand awareness posters.', rank: 2, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Lit modular kitchen served under a gold cloche on a plate over green backdrop with PureSpace Studio logo' },
+    { id: 'poster-04', brand: 'PureSpace Studio', type: 'Promotional poster', industry: 'Interior design', setId: 'purespace-campaign', setTitle: 'PureSpace Studio — Brand & Interior Campaign', setNote: 'Architectural interior design concepts and regional brand awareness posters.', rank: 6, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Illustrated cyclist holding The Times of Bhubaneswar broadsheet featuring a living room photo and PureSpace Studio logo' },
+    { id: 'poster-03', brand: 'PureSpace Studio', type: 'Social creative', industry: 'Interior design', setId: 'purespace-campaign', setTitle: 'PureSpace Studio — Brand & Interior Campaign', setNote: 'Architectural interior design concepts and regional brand awareness posters.', rank: null, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Styled green-and-tan bedroom interior framed on white backdrop with masked Bedroom typography and PureSpace Studio logo' },
+    { id: 'poster-05', brand: 'PureSpace Studio', type: 'Promotional poster', industry: 'Interior design', setId: 'purespace-campaign', setTitle: 'PureSpace Studio — Brand & Interior Campaign', setNote: 'Architectural interior design concepts and regional brand awareness posters.', rank: null, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Olive-gold interior showcase displaying a framed living room cutaway, pendant lights, and PureSpace Studio logo' },
+
+    { id: 'poster-10', brand: 'NJ Interior', type: 'Carousel slide', industry: 'Interior design', setId: 'nj-carousel', setTitle: 'NJ Interior — Editorial Design Carousel (Slides 1–5)', setNote: 'Five-slide educational Instagram carousel ordered Cover, 01, 02, 03, and Contact.', badge: 'Carousel 01 / 05', rank: 5, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Blurred dining interior cover with NJ Interior emblem and Read Along carousel prompt' },
+    { id: 'poster-11', brand: 'NJ Interior', type: 'Carousel slide', industry: 'Interior design', setId: 'nj-carousel', setTitle: 'NJ Interior — Editorial Design Carousel (Slides 1–5)', setNote: 'Five-slide educational Instagram carousel ordered Cover, 01, 02, 03, and Contact.', badge: 'Carousel 02 / 05', rank: null, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Carousel slide numbered 01 highlighting everyday living with wood-fluted TV unit photo' },
+    { id: 'poster-12', brand: 'NJ Interior', type: 'Carousel slide', industry: 'Interior design', setId: 'nj-carousel', setTitle: 'NJ Interior — Editorial Design Carousel (Slides 1–5)', setNote: 'Five-slide educational Instagram carousel ordered Cover, 01, 02, 03, and Contact.', badge: 'Carousel 03 / 05', rank: null, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Carousel slide numbered 02 listing storage, light, quiet, and flexibility over mint-green kitchen photo' },
+    { id: 'poster-09', brand: 'NJ Interior', type: 'Carousel slide', industry: 'Interior design', setId: 'nj-carousel', setTitle: 'NJ Interior — Editorial Design Carousel (Slides 1–5)', setNote: 'Five-slide educational Instagram carousel ordered Cover, 01, 02, 03, and Contact.', badge: 'Carousel 04 / 05', rank: null, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Carousel slide numbered 03 about layered lighting paired with arched home mandir unit interior' },
+    { id: 'poster-08', brand: 'NJ Interior', type: 'Carousel slide', industry: 'Interior design', setId: 'nj-carousel', setTitle: 'NJ Interior — Editorial Design Carousel (Slides 1–5)', setNote: 'Five-slide educational Instagram carousel ordered Cover, 01, 02, 03, and Contact.', badge: 'Carousel 05 / 05', rank: null, w: 800, h: 1000, lw: 1280, lh: 1600, alt: 'Closing carousel contact slide displaying gold NJ Interior monogram, phone numbers, and email' },
+
+    { id: 'poster-18', brand: 'NJ Interior', type: 'Brand card', industry: 'Interior design', setId: 'nj-identity', setTitle: 'NJ Interior — Brand Card & Luxury Interior Creatives', setNote: 'Brand identity monolith lockup and completed residential interior features.', rank: 7, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Illuminated cream monolith featuring circular NJ Interior crest, Bhubaneswar address, and contact details' },
+    { id: 'poster-15', brand: 'NJ Interior', type: 'Social creative', industry: 'Interior design', setId: 'nj-identity', setTitle: 'NJ Interior — Brand Card & Luxury Interior Creatives', setNote: 'Brand identity monolith lockup and completed residential interior features.', rank: null, w: 800, h: 1000, lw: 1080, lh: 1350, alt: 'Living room television wall showing NJ Interior logo on screen beneath Hinglish copy' },
+    { id: 'poster-16', brand: 'NJ Interior', type: 'Social creative', industry: 'Interior design', setId: 'nj-identity', setTitle: 'NJ Interior — Brand Card & Luxury Interior Creatives', setNote: 'Brand identity monolith lockup and completed residential interior features.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Wooden foyer entrance and backlit stone texture wall with NJ Interior logo and blurred residential plates' },
+
+    { id: 'poster-20', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', rank: 4, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Purple-and-amber illustrated bedroom gaming setup with NJ Interior emblem and Bhubaneswar location' },
+    { id: 'poster-24', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', rank: 8, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Illustrated woman beside modular kitchen and heritage wall mural with NJ Interior logo' },
+    { id: 'poster-21', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Illustrated couple in backlit kitchen with Cook Up An Upgrade headline and NJ Interior logo' },
+    { id: 'poster-22', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', badge: 'Cover A', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Standalone illustrated cover featuring man beside car in corridor with blurred license plate and Swipe to Explore' },
+    { id: 'poster-23', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', badge: 'Cover B', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Standalone illustrated cover featuring couple walking through gallery corridor with Unlock Your Dream Interior headline' },
+    { id: 'poster-25', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Illustrated couple beside circular lit mirror vanity and wardrobe shelving with Get Quote Now button' },
+
+    { id: 'poster-06', brand: "Sunita's Physiotherapy Clinic & Rehabilitation Center", type: 'Promotional poster', industry: 'Healthcare', setId: 'sunita-care', setTitle: "Sunita's Physiotherapy Clinic — Healthcare Services", setNote: 'Patient rehabilitation awareness and inpatient facility posters.', rank: 3, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Physiotherapist guiding seated patient knee exercise with clinic logo and Heal Smarter headline' },
+    { id: 'poster-07', brand: "Sunita's Physiotherapy Clinic & Rehabilitation Center", type: 'Promotional poster', industry: 'Healthcare', setId: 'sunita-care', setTitle: "Sunita's Physiotherapy Clinic — Healthcare Services", setNote: 'Patient rehabilitation awareness and inpatient facility posters.', rank: null, w: 800, h: 1067, lw: 1086, lh: 1448, alt: 'Patient room interior with five room facility icons and Sunita Physiotherapy Clinic branding' },
+
+    { id: 'poster-13', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1080, lh: 1350, alt: 'Bedroom with upholstered bed and backlit glass wardrobe under Hinglish copy' },
+    { id: 'poster-14', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Beige and black modular kitchen lit by warm LED strips under Hinglish copy' },
+    { id: 'poster-17', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Platform bedroom with green curtains and beige wardrobe under Hinglish copy' },
+    { id: 'poster-19', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Marble dining table room with diamond-grid mirror wall under Hinglish headline' }
   ];
 
+  const TOP_EIGHT_IDS = ['poster-01', 'poster-02', 'poster-06', 'poster-20', 'poster-10', 'poster-04', 'poster-18', 'poster-24'];
+
+  const csModal = $('#sn-case-modal');
   const cModal = $('#sn-modal');
   const wModal = $('#sn-web-modal');
   const sModal = $('#sn-showreel-modal');
   const vModal = $('#sn-video-modal'), vFrame = $('#sn-video-iframe'), vTitle = $('#sn-video-title'), vExt = $('#sn-video-ext');
   const vFallback = $('#sn-video-fallback'), vStatus = $('#sn-video-status'), vFallbackExt = $('#sn-video-fallback-ext');
   const pModal = $('#sn-poster-modal'), pImg = $('#sn-poster-img'), pTitle = $('#sn-poster-title'), pExt = $('#sn-poster-ext');
+  const pBrand = $('#sn-poster-brand'), pType = $('#sn-poster-type'), pSwipe = $('#sn-poster-swipe');
   let vIdx = 0, pIdx = 0;
+  let activeLightboxList = POSTERS.slice();
+  let lastTriggerEl = null;
+
+  function getFocusable(container) {
+    if (!container) return [];
+    return [].slice.call(container.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter(el => el.offsetParent !== null && !el.closest('[hidden]'));
+  }
+  function bindFocusTrap(modalEl, closeFn) {
+    if (!modalEl) return;
+    modalEl.addEventListener('keydown', e => {
+      if (!modalEl.classList.contains('is-open') || e.key !== 'Tab') return;
+      const nodes = getFocusable(modalEl);
+      if (!nodes.length) return;
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    });
+  }
+  function restoreFocus() {
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      try { lastTriggerEl.focus(); } catch {}
+      lastTriggerEl = null;
+    }
+  }
 
   function openWebModal() { wModal?.classList.add('is-open'); }
   function closeWebModal() { wModal?.classList.remove('is-open'); }
@@ -6090,20 +7044,45 @@ function wireMediaGalleries() {
     vFrame.src = 'about:blank';
   }
 
-  function openPoster(i) {
-    pIdx = (i + POSTER_IDS.length) % POSTER_IDS.length;
-    const id = POSTER_IDS[pIdx];
-    const num = String(pIdx + 1).padStart(2, '0');
-    pTitle.textContent = 'Poster Design ' + num + ' / 0' + POSTER_IDS.length;
+  function openPoster(target, list) {
+    if (!pModal) return;
+    if (!pModal.classList.contains('is-open')) lastTriggerEl = document.activeElement;
+    if (Array.isArray(list) && list.length) activeLightboxList = list.slice();
+    let idx = 0;
+    if (typeof target === 'string') {
+      idx = activeLightboxList.findIndex(p => p.id === target);
+      if (idx < 0) {
+        activeLightboxList = POSTERS.slice();
+        idx = activeLightboxList.findIndex(p => p.id === target);
+      }
+      if (idx < 0) idx = 0;
+    } else {
+      idx = typeof target === 'number' ? target : 0;
+    }
+    pIdx = (idx + activeLightboxList.length) % activeLightboxList.length;
+    const item = activeLightboxList[pIdx];
+    const totalStr = String(activeLightboxList.length).padStart(2, '0');
+    const curStr = String(pIdx + 1).padStart(2, '0');
+    pTitle.textContent = curStr + ' / ' + totalStr;
+    if (pBrand) pBrand.textContent = item.brand;
+    if (pType) pType.textContent = item.type;
+    pImg.width = item.lw;
+    pImg.height = item.lh;
+    pImg.alt = item.alt;
     pImg.onerror = () => {
       pImg.onerror = null;
-      pImg.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600';
+      pImg.src = 'secret-pathways-assets/portfolio/' + item.id + '.jpg';
     };
-    pImg.src = 'secret-pathways-assets/portfolio/poster-' + num + '.jpg';
-    pExt.href = 'https://drive.google.com/file/d/' + id + '/view';
+    pImg.src = 'secret-pathways-assets/portfolio/' + item.id + '.webp';
+    if (pExt) pExt.href = 'secret-pathways-assets/portfolio/' + item.id + '.webp';
     pModal.classList.add('is-open');
+    requestAnimationFrame(() => $('#sn-poster-close')?.focus());
   }
-  function closePoster() { pModal.classList.remove('is-open'); }
+  function closePoster() {
+    if (!pModal) return;
+    pModal.classList.remove('is-open');
+    restoreFocus();
+  }
 
   /* Graceful thumbnail fallback for all 11 video cards */
   $$('#video-gallery img[data-drive-id]').forEach(img => {
@@ -6143,24 +7122,610 @@ function wireMediaGalleries() {
   }
 
   if (pModal) {
-    $$('[data-poster-idx]').forEach(el => {
-      const idx = +el.dataset.posterIdx || 0;
-      el.addEventListener('click', () => openPoster(idx));
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPoster(idx); } });
+    $$('[data-poster-id]').forEach(el => {
+      const pid = el.dataset.posterId;
+      el.addEventListener('click', () => openPoster(pid, POSTERS));
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPoster(pid, POSTERS); }
+      });
     });
     $('#sn-poster-close').addEventListener('click', closePoster);
-    $('#sn-poster-prev').addEventListener('click', () => openPoster(pIdx - 1));
-    $('#sn-poster-next').addEventListener('click', () => openPoster(pIdx + 1));
+    $('#sn-poster-prev').addEventListener('click', () => openPoster(pIdx - 1, activeLightboxList));
+    $('#sn-poster-next').addEventListener('click', () => openPoster(pIdx + 1, activeLightboxList));
     pModal.addEventListener('click', e => { if (e.target === pModal) closePoster(); });
+    bindFocusTrap(pModal, closePoster);
+    if (pSwipe) {
+      let sx = 0, sy = 0;
+      pSwipe.addEventListener('touchstart', e => {
+        if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+      }, { passive: true });
+      pSwipe.addEventListener('touchend', e => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          openPoster(dx < 0 ? pIdx + 1 : pIdx - 1, activeLightboxList);
+        }
+      }, { passive: true });
+    }
   }
+  bindFocusTrap(cModal);
+  bindFocusTrap(csModal);
+
+  /* Brand & Type Filterable Poster Gallery inside #cat-visual-identity */
+  (function wirePosterArchive() {
+    const brandBar = $('#sn-filter-brands');
+    const typeBar = $('#sn-filter-types');
+    const topWrap = $('#sn-vi-spotlight');
+    const topGrid = $('#sn-vi-top-grid');
+    const galleryEl = $('#sn-poster-gallery');
+    const countEl = $('#sn-vi-count');
+    const resetBtn = $('#sn-vi-reset');
+    const openLbBtn = $('#sn-vi-open-lightbox');
+    if (!brandBar || !typeBar || !galleryEl) return;
+
+    let selectedBrand = 'all';
+    let selectedType = 'all';
+
+    function createPosterCard(p, listForModal, eagerMask) {
+      const card = document.createElement('article');
+      card.className = 'sn-vi-card' + (eagerMask || REDUCE ? ' is-masked-in' : '');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', 'Inspect ' + p.brand + ' — ' + p.type);
+      card.dataset.cursor = '';
+
+      const frame = document.createElement('div');
+      frame.className = 'sn-mask-frame';
+      if (p.badge) {
+        const b = document.createElement('span');
+        b.className = 'sn-vi-badge';
+        b.textContent = p.badge;
+        frame.appendChild(b);
+      }
+      const pic = document.createElement('picture');
+      const src = document.createElement('source');
+      src.srcset = 'secret-pathways-assets/portfolio/' + p.id + '-grid.webp';
+      src.type = 'image/webp';
+      const img = document.createElement('img');
+      img.className = 'sn-proj-still';
+      img.src = 'secret-pathways-assets/portfolio/' + p.id + '.jpg';
+      img.width = p.w;
+      img.height = p.h;
+      img.alt = p.alt;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      pic.appendChild(src);
+      pic.appendChild(img);
+      frame.appendChild(pic);
+
+      const meta = document.createElement('div');
+      meta.className = 'sn-vi-meta';
+      const brandTxt = document.createElement('strong');
+      brandTxt.textContent = p.brand;
+      const typeTxt = document.createElement('span');
+      typeTxt.textContent = p.type;
+      meta.appendChild(brandTxt);
+      meta.appendChild(typeTxt);
+
+      card.appendChild(frame);
+      card.appendChild(meta);
+
+      const openFn = () => openPoster(p.id, listForModal);
+      card.addEventListener('click', openFn);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFn(); }
+      });
+      return card;
+    }
+
+    function wireArrowChipRow(container) {
+      container.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const btns = [].slice.call(container.querySelectorAll('button'));
+        const i = btns.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        const next = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+        next?.focus();
+      });
+    }
+
+    function makeChip(label, count, active, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sn-vi-chip' + (active ? ' is-active' : '');
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.dataset.cursor = '';
+      const tx = document.createElement('span');
+      tx.textContent = label;
+      const cnt = document.createElement('span');
+      cnt.className = 'sn-vi-chip-cnt';
+      cnt.textContent = '(' + count + ')';
+      btn.appendChild(tx);
+      btn.appendChild(cnt);
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    function renderFilterBars() {
+      brandBar.innerHTML = '';
+      const bLbl = document.createElement('span');
+      bLbl.className = 'sn-vi-filter-label';
+      bLbl.textContent = 'Brand';
+      brandBar.appendChild(bLbl);
+      brandBar.appendChild(makeChip('All', POSTERS.length, selectedBrand === 'all', () => { selectedBrand = 'all'; updateGallery(); }));
+      BRANDS.forEach(b => {
+        const c = POSTERS.filter(p => p.brand === b).length;
+        if (!c) return;
+        brandBar.appendChild(makeChip(b, c, selectedBrand === b, () => { selectedBrand = b; updateGallery(); }));
+      });
+
+      typeBar.innerHTML = '';
+      const tLbl = document.createElement('span');
+      tLbl.className = 'sn-vi-filter-label';
+      tLbl.textContent = 'Type';
+      typeBar.appendChild(tLbl);
+      typeBar.appendChild(makeChip('All', POSTERS.length, selectedType === 'all', () => { selectedType = 'all'; updateGallery(); }));
+      TYPES.forEach(t => {
+        const c = POSTERS.filter(p => p.type === t).length;
+        if (!c) return;
+        typeBar.appendChild(makeChip(t, c, selectedType === t, () => { selectedType = t; updateGallery(); }));
+      });
+    }
+
+    function currentMatches() {
+      return POSTERS.filter(p => {
+        if (selectedBrand !== 'all') {
+          if (p.brand === 'Unassigned' || p.brand !== selectedBrand) return false;
+        }
+        if (selectedType !== 'all' && p.type !== selectedType) return false;
+        return true;
+      });
+    }
+
+    function updateGallery() {
+      renderFilterBars();
+      const filtered = currentMatches();
+      const isDefault = selectedBrand === 'all' && selectedType === 'all';
+      if (topWrap) topWrap.classList.toggle('is-hidden', !isDefault);
+      if (countEl) {
+        countEl.textContent = isDefault
+          ? 'Showing all ' + POSTERS.length + ' posters'
+          : 'Showing ' + filtered.length + ' of ' + POSTERS.length + ' posters';
+      }
+      if (resetBtn) resetBtn.hidden = isDefault;
+
+      if (isDefault && topGrid) {
+        topGrid.innerHTML = '';
+        const topItems = TOP_EIGHT_IDS.map(id => POSTERS.find(p => p.id === id)).filter(Boolean);
+        topItems.forEach(p => topGrid.appendChild(createPosterCard(p, topItems, true)));
+      }
+
+      galleryEl.innerHTML = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'sn-vi-empty';
+        empty.innerHTML = '<p style="margin:0 0 12px">No posters match the current Brand and Type selection.</p>';
+        const rb = document.createElement('button');
+        rb.type = 'button';
+        rb.className = 'sn-vi-reset';
+        rb.textContent = 'Show All Posters';
+        rb.addEventListener('click', () => { selectedBrand = 'all'; selectedType = 'all'; updateGallery(); });
+        empty.appendChild(rb);
+        galleryEl.appendChild(empty);
+        return;
+      }
+
+      const brandOrder = selectedBrand === 'all'
+        ? ['PureSpace Studio', 'NJ Interior', "Sunita's Physiotherapy Clinic & Rehabilitation Center", 'Unassigned']
+        : [selectedBrand];
+
+      brandOrder.forEach(brandName => {
+        const brandItems = filtered.filter(p => p.brand === brandName);
+        if (!brandItems.length) return;
+
+        const block = document.createElement('section');
+        block.className = 'sn-vi-brand-block';
+
+        const bHead = document.createElement('div');
+        bHead.className = 'sn-vi-brand-head';
+        const bh4 = document.createElement('h4');
+        bh4.textContent = brandName;
+        const bCnt = document.createElement('span');
+        bCnt.textContent = brandItems.length + (brandItems.length === 1 ? ' Poster' : ' Posters');
+        bHead.appendChild(bh4);
+        bHead.appendChild(bCnt);
+        block.appendChild(bHead);
+
+        const seenSets = [];
+        brandItems.forEach(p => { if (!seenSets.includes(p.setId)) seenSets.push(p.setId); });
+        seenSets.forEach(sId => {
+          const setItems = brandItems.filter(p => p.setId === sId);
+          const setWrap = document.createElement('div');
+          setWrap.className = 'sn-vi-set';
+
+          const lbl = document.createElement('p');
+          lbl.className = 'sn-vi-set-label';
+          const sb = document.createElement('b');
+          sb.textContent = setItems[0].setTitle;
+          lbl.appendChild(sb);
+          const sNote = document.createElement('span');
+          sNote.textContent = '— ' + setItems[0].setNote;
+          lbl.appendChild(sNote);
+          setWrap.appendChild(lbl);
+
+          const grid = document.createElement('div');
+          grid.className = 'sn-vi-grid';
+          setItems.forEach(p => grid.appendChild(createPosterCard(p, filtered, !isDefault)));
+          setWrap.appendChild(grid);
+          block.appendChild(setWrap);
+        });
+
+        galleryEl.appendChild(block);
+      });
+
+      if (!REDUCE) {
+        const cards = [].slice.call(galleryEl.querySelectorAll('.sn-vi-card:not(.is-masked-in)'));
+        if (cards.length) {
+          const io = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (!en.isIntersecting) return;
+              io.unobserve(en.target);
+              en.target.classList.add('is-masked-in');
+            });
+          }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+          cards.forEach(c => io.observe(c));
+        }
+      }
+    }
+
+    wireArrowChipRow(brandBar);
+    wireArrowChipRow(typeBar);
+    resetBtn?.addEventListener('click', () => { selectedBrand = 'all'; selectedType = 'all'; updateGallery(); });
+    openLbBtn?.addEventListener('click', () => {
+      const list = currentMatches();
+      if (list.length) openPoster(list[0].id, list);
+    });
+    updateGallery();
+  })();
+
+  const CASES = [
+    {
+      name: 'SARGNEXUS Digital — Flagship Web Platform',
+      client: 'SARGNEXUS Digital',
+      cat: 'Digital Experiences · Website Development',
+      idea: 'Build a focused agency website that clearly communicates services, visual capability, and direct inquiry channels without bloated templates.',
+      approach: 'Open with a dark high-contrast hero, transition cleanly into structured light service sections, and anchor desktop and mobile views with persistent contact options.',
+      execution: 'Designed and developed the multi-section responsive flagship website at https://sargnexus.digital with clear service hierarchies and direct inquiry actions.',
+      deliverables: ['Responsive React/web flagship architecture (sargnexus.digital)', 'Service & growth plan presentation', 'Direct consultation & WhatsApp contact workflow'],
+      outcome: 'Serves as the live official website for SARGNEXUS Digital across desktop and mobile devices.',
+      kind: 'web',
+      img: 'secret-pathways-assets/portfolio/sargnexus-site-scroll.jpg',
+      extUrl: 'https://sargnexus.digital'
+    },
+    {
+      name: 'Blueprint to Reality — Architectural Interior Ad',
+      client: 'PureSpace Studio',
+      cat: '01 / 04 · Visual Identity & Campaigns',
+      idea: 'Show PureSpace Studio’s complete interior design capability—from initial planning to final space execution—within a single visual frame.',
+      approach: 'Used a diagonal unrolling paper split contrasting black-and-white CAD blueprint sketching directly against a warm lit bedroom finish.',
+      execution: 'Produced a high-resolution 4:5 promotional campaign poster featuring PureSpace Studio’s logo lockup, residential/commercial scope, and Bhubaneswar contact strip.',
+      deliverables: ['4:5 promotional poster creative (Poster 01)', 'Print-sharp typographic lockup & address bar', 'Social-ready export for Instagram & campaigns'],
+      outcome: 'Delivered as a signature awareness creative communicating turnkey design execution at first glance.',
+      kind: 'poster',
+      posterIdx: 0,
+      img: 'secret-pathways-assets/portfolio/poster-01.jpg'
+    },
+    {
+      name: 'Sculpted Entryway Reveal',
+      client: 'Iconic Interiors',
+      cat: '02 / 04 · Motion & Video',
+      idea: 'Draw social feed viewers immediately inside a completed residential project using the carved entrance threshold as an opening hook.',
+      approach: 'Matched physical camera movement with quick vertical pacing in 9:16 so the doorway reveal naturally transitions into the interior highlights.',
+      execution: 'Edited raw architectural walkthrough clips with warm color balancing, clean rhythmic cuts, and corner brand watermark integration.',
+      deliverables: ['9:16 vertical Instagram Reel (Video Project 01)', 'Warm color & exposure balancing', 'Consistent Iconic Interiors branding'],
+      outcome: 'Published as part of Iconic Interiors’ vertical short-form project reel series.',
+      kind: 'video',
+      videoIdx: 0,
+      img: 'secret-pathways-assets/portfolio/video-01.jpg'
+    },
+    {
+      name: 'A Masterpiece Served in Style',
+      client: 'PureSpace Studio',
+      cat: '01 / 04 · Visual Identity & Campaigns',
+      idea: 'Elevate custom modular kitchen design beyond literal catalog room photography.',
+      approach: 'Paired a bespoke plated golden serving cloche metaphor with warm backlit cabinetry against a muted sage editorial backdrop.',
+      execution: 'Composited the illuminated kitchen cross-section with brush-script typography, PureSpace brand seal, and contact footer bar.',
+      deliverables: ['4:5 concept campaign poster (Poster 02)', 'Custom visual composite & lighting harmony', 'Matching PureSpace Studio footer grid'],
+      outcome: 'Delivered a distinctive campaign creative crafted to stand out cleanly across social media feeds.',
+      kind: 'poster',
+      posterIdx: 1,
+      img: 'secret-pathways-assets/portfolio/poster-02.jpg'
+    },
+    {
+      name: 'Geometric Lighting & Space Walkthrough',
+      client: 'Interior Architecture Film',
+      cat: '02 / 04 · Motion & Video',
+      idea: 'Highlight contemporary backlit ceiling geometry and marble wall textures in a crisp vertical tour.',
+      approach: 'Shot and edited from a low wide angle looking along the illuminated ceiling lines so motion guides the viewer across the space.',
+      execution: 'Stabilized vertical walkthrough footage and balanced highlight exposure around the linear LED channels.',
+      deliverables: ['9:16 architectural reel edit (Video Project 03)', 'Flowing gimbal motion & tonal balance', 'Social-optimized export'],
+      outcome: 'Delivered as a clean visual showcase emphasizing modern lighting craftsmanship.',
+      kind: 'video',
+      videoIdx: 2,
+      img: 'secret-pathways-assets/portfolio/video-03.jpg'
+    },
+    {
+      name: 'Iconic Interiors — Concept Storyboard Film',
+      client: 'Iconic Interiors',
+      cat: '04 / 04 · Motion Storytelling',
+      idea: 'Explain early interior planning and digital design consultation before site work finishes.',
+      approach: 'Used stylized animated characters holding layout drawings and a tablet inside an unfinished concrete shell to make technical planning relatable.',
+      execution: 'Combined custom animated scene frames, Iconic Interiors gold crest branding, and structured vertical storytelling pacing.',
+      deliverables: ['9:16 animated storytelling reel (Video Project 06)', 'Integrated brand watermark lockup', 'Concept narrative edit'],
+      outcome: 'Provides an approachable story-driven explainer introducing Iconic Interiors’ planning workflow.',
+      kind: 'video',
+      videoIdx: 5,
+      img: 'secret-pathways-assets/portfolio/video-06.jpg'
+    },
+    {
+      name: 'The Times of Bhubaneswar — Editorial Concept',
+      client: 'PureSpace Studio',
+      cat: '04 / 04 · Campaigns & Creative Concepts',
+      idea: 'Build local authority across Odisha by framing finished residential interior work as headline-worthy regional news.',
+      approach: 'Designed a playful illustrated broadsheet courier presenting a custom newspaper page framed around completed PureSpace living room interiors.',
+      execution: 'Synthesized editorial serif newspaper styling, illustrated character integration, and the three-word pillar checklist (Design · Detail · Delivered).',
+      deliverables: ['4:5 regional campaign poster (Poster 04)', 'Illustrated composite + editorial broadsheet mockup', 'Studio contact & location strip'],
+      outcome: 'Creates memorable local positioning tailored specifically to PureSpace Studio’s Bhubaneswar audience.',
+      kind: 'poster',
+      posterIdx: 3,
+      img: 'secret-pathways-assets/portfolio/poster-04.jpg'
+    },
+    {
+      name: 'KD Infratech — Corporate Identity Reel',
+      client: 'KD Infratech Pvt. Ltd.',
+      cat: '02 / 04 · Motion & Video',
+      idea: 'Present the corporate headquarters and 3D dimensional branding cleanly in short-form video.',
+      approach: 'Centered crisp framing on the dimensional typography and warm brickwork backdrop to reinforce institutional trust.',
+      execution: 'Edited smooth vertical camera movement with warm-balanced color grading for reception and signage clarity.',
+      deliverables: ['9:16 corporate promotional reel (Video Project 11)', 'Architectural lighting balance', 'Brand showcase cut'],
+      outcome: 'Delivered as a dedicated short-form corporate visibility piece for KD Infratech Pvt. Ltd.',
+      kind: 'video',
+      videoIdx: 10,
+      img: 'secret-pathways-assets/portfolio/video-11.jpg'
+    },
+    {
+      name: 'The Art of Modern Interior Design',
+      client: 'PureSpace Studio',
+      cat: '01 / 04 · Visual Identity & Graphics',
+      idea: 'Showcase balanced living-room craftsmanship inside a refined, editorial studio layout.',
+      approach: 'Anchored a recessed architectural box cutaway in warm olive-gold tones, balancing generous top negative space with expressive mixed serif/script display lettering.',
+      execution: 'Layered recessed room lighting, pendant accents, dotted editorial pattern textures, and PureSpace footer alignment.',
+      deliverables: ['4:5 brand showcase poster (Poster 05)', 'Editorial typography hierarchy', 'Studio contact footer lockup'],
+      outcome: 'Completes PureSpace Studio’s cohesive multi-poster visual identity system.',
+      kind: 'poster',
+      posterIdx: 4,
+      img: 'secret-pathways-assets/portfolio/poster-05.jpg'
+    },
+    {
+      name: "Sunita's Clinic — Commercial Exterior Promo",
+      client: "Sunita's Physiotherapy Clinic",
+      cat: '02 / 04 · Motion & Video',
+      idea: 'Establish clear street-level recognition for local clinic signage and patient entrance visibility.',
+      approach: 'Used a wide upward exterior angle under clear daylight so passersby immediately connect the building facade with clinic branding.',
+      execution: 'Captured and cut a sharp vertical promo clip framing exterior facade signage cleanly.',
+      deliverables: ['9:16 promotional facade reel (Video Project 05)', 'Clean color & daylight exposure'],
+      outcome: 'Supports local visibility and storefront awareness for Sunita’s Physiotherapy Clinic.',
+      kind: 'video',
+      videoIdx: 4,
+      img: 'secret-pathways-assets/portfolio/video-05.jpg'
+    },
+    {
+      name: 'Bedroom — Your Cozy Haven',
+      client: 'PureSpace Studio',
+      cat: '01 / 04 · Visual Identity & Graphics',
+      idea: 'Highlight residential bedroom design in an inviting, layered Instagram format.',
+      approach: 'Masked interior photography directly inside the display title lettering paired with an organic shaped room cutout and interactive-style Contact Us cue.',
+      execution: 'Composed crisp cutout furniture overlapping white breathing room and PureSpace contact details.',
+      deliverables: ['4:5 Instagram social creative (Poster 03)', 'Photo-masked display typography', 'Kitchen & Home Interior callout lockup'],
+      outcome: 'Adds playful visual rhythm across PureSpace Studio’s social feed creatives.',
+      kind: 'poster',
+      posterIdx: 2,
+      img: 'secret-pathways-assets/portfolio/poster-03.jpg'
+    },
+    {
+      name: 'SARGNEXUS — Interactive 3D WebGL Portfolio',
+      client: 'SARGNEXUS Digital',
+      cat: '03 / 04 · Digital Experiences',
+      idea: 'Make the agency portfolio itself proof of modern interactive engineering and editorial storytelling.',
+      approach: 'Combined a custom Three.js sanctuary background with vertical category showcases, device previews, and seamless modal case studies.',
+      execution: 'Engineered responsive navigation, sticky category tracking, clipped image reveals, hover video previews, and embedded Google Drive playback.',
+      deliverables: ['Interactive Three.js + DOM/CSS agency portfolio', '4-category editorial showcase & 5-part case studies', 'Responsive desktop & mobile device optimization'],
+      outcome: 'Presents SARGNEXUS Digital’s full creative stack and real project output in one cohesive web experience.',
+      kind: 'web',
+      img: 'secret-pathways-assets/portfolio/sargnexus-site-hero.png',
+      extUrl: 'https://sargnexus.digital'
+    }
+  ];
+
+  let csIdx = 0;
+  function renderCaseStage(item) {
+    const stage = $('#sn-case-stage');
+    if (!stage) return;
+    if (item.kind === 'web') {
+      stage.innerHTML = '<div class="sn-web-chrome"><i></i><i></i><i></i><span>' + (item.extUrl || 'https://sargnexus.digital') + '</span></div>' +
+        '<div class="sn-web-modal-scroll"><img src="' + item.img + '" alt="' + item.name + '"></div>';
+      return;
+    }
+    if (item.kind === 'video') {
+      stage.innerHTML = '<img src="' + item.img + '" alt="' + item.name + '" style="aspect-ratio:9/15;max-height:66vh;margin:0 auto">' +
+        '<div class="sn-case-video-launch"><button type="button" class="sn-case-play-pill" id="sn-case-play-video">▶ Play Full Video</button></div>';
+      $('#sn-case-play-video')?.addEventListener('click', () => openVideo(item.videoIdx));
+      return;
+    }
+    stage.innerHTML = '<img src="' + item.img + '" alt="' + item.name + '" style="cursor:zoom-in" id="sn-case-zoom-img">';
+    const pCaseId = 'poster-' + String((item.posterIdx || 0) + 1).padStart(2, '0');
+    $('#sn-case-zoom-img')?.addEventListener('click', () => openPoster(pCaseId, POSTERS));
+  }
+
+  function openCase(i) {
+    if (!csModal) return;
+    csIdx = (i + CASES.length) % CASES.length;
+    const item = CASES[csIdx];
+    $('#sn-case-cat').textContent = item.cat;
+    $('#sn-case-client').textContent = item.client;
+    $('#sn-case-title').textContent = item.name;
+    $('#sn-case-idea').textContent = item.idea;
+    $('#sn-case-approach').textContent = item.approach;
+    $('#sn-case-execution').textContent = item.execution;
+    $('#sn-case-delivs').innerHTML = item.deliverables.map(d => '<li>' + d + '</li>').join('');
+    $('#sn-case-outcome').textContent = item.outcome;
+    $('#sn-case-counter').textContent = String(csIdx + 1).padStart(2, '0') + ' / ' + String(CASES.length).padStart(2, '0');
+    const actions = $('#sn-case-actions');
+    if (actions) {
+      let html = '';
+      if (item.kind === 'web' && item.extUrl) {
+        html += '<a class="sn-btn-primary" href="' + item.extUrl + '" target="_blank" rel="noopener noreferrer">Visit Live Website ↗</a>';
+      } else if (item.kind === 'video') {
+        html += '<button type="button" class="sn-btn-primary" id="sn-case-cta-video">Watch Video ↗</button>';
+      } else {
+        html += '<button type="button" class="sn-btn-primary" id="sn-case-cta-poster">Inspect Full Resolution ↗</button>';
+      }
+      html += '<a class="sn-btn-ghost" href="#contact" id="sn-case-inquire">Start Similar Project</a>';
+      actions.innerHTML = html;
+      $('#sn-case-cta-video')?.addEventListener('click', () => openVideo(item.videoIdx));
+      const pCaseId = 'poster-' + String((item.posterIdx || 0) + 1).padStart(2, '0');
+      $('#sn-case-cta-poster')?.addEventListener('click', () => openPoster(pCaseId, POSTERS));
+      $('#sn-case-inquire')?.addEventListener('click', closeCase);
+    }
+    renderCaseStage(item);
+    csModal.classList.add('is-open');
+  }
+  function closeCase() { csModal?.classList.remove('is-open'); }
+
+  if (csModal) {
+    $$('[data-case-idx]').forEach(el => {
+      const idx = +el.dataset.caseIdx || 0;
+      el.addEventListener('click', e => {
+        if (e.target.closest('[data-quick-video]')) return;
+        openCase(idx);
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target.closest('[data-quick-video]')) return;
+          e.preventDefault();
+          openCase(idx);
+        }
+      });
+    });
+    $('#sn-case-close')?.addEventListener('click', closeCase);
+    $('#sn-case-prev')?.addEventListener('click', () => openCase(csIdx - 1));
+    $('#sn-case-next')?.addEventListener('click', () => openCase(csIdx + 1));
+    csModal.addEventListener('click', e => { if (e.target === csModal) closeCase(); });
+  }
+
+  $$('[data-quick-video]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      openVideo(+btn.dataset.quickVideo || 0);
+    });
+  });
+
+  /* Vertical Sticky Category Navigation + Image Mask Reveals + Selective Motion Rail */
+  (function wireCreativeShowcase() {
+    const sec = $('#creative-showcase');
+    const catLinks = $$('[data-cat-link]');
+    const catSections = $$('[data-cat-section]');
+    const catProg = $('#sn-cat-prog');
+    const catStatus = $('#sn-cat-status');
+    const CAT_LABELS = [
+      '01 / 04 · Visual Identity',
+      '02 / 04 · Motion & Video',
+      '03 / 04 · Digital Experiences',
+      '04 / 04 · Campaigns & Concepts'
+    ];
+
+    function updateCatNav() {
+      if (!sec || !catSections.length) return;
+      const rect = sec.getBoundingClientRect();
+      const span = Math.max(1, sec.offsetHeight - vpH());
+      const p = clamp(-rect.top / span, 0, 1);
+      if (catProg) catProg.style.setProperty('--sp', p.toFixed(3));
+      let active = 0;
+      const probe = vpH() * 0.35;
+      catSections.forEach((s, i) => {
+        if (s.getBoundingClientRect().top <= probe) active = i;
+      });
+      catLinks.forEach((a, i) => a.classList.toggle('is-active', i === active));
+      if (catStatus) catStatus.textContent = CAT_LABELS[active] || CAT_LABELS[0];
+    }
+
+    if (sec && catSections.length) {
+      let ticking = false;
+      addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; updateCatNav(); });
+      }, { passive: true });
+      addEventListener('resize', updateCatNav, { passive: true });
+      updateCatNav();
+    }
+
+    /* Image mask reveals for vertical category artwork */
+    const maskCards = $$('.sn-vi-card, .sn-camp-story, .sn-web-stage-card .sn-mask-frame');
+    if (maskCards.length) {
+      if (REDUCE) {
+        maskCards.forEach(c => c.classList.add('is-masked-in'));
+      } else {
+        const maskIo = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            maskIo.unobserve(en.target);
+            en.target.classList.add('is-masked-in');
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: .05 });
+        maskCards.forEach(c => maskIo.observe(c));
+      }
+    }
+
+    /* Selective horizontal reel rail with prev/next arrows, keyboard & progress */
+    const rail = $('#sn-reel-rail'), rPrev = $('#sn-reel-prev'), rNext = $('#sn-reel-next'), rProg = $('#sn-reel-prog');
+    if (rail) {
+      const updateRailProg = () => {
+        const max = Math.max(1, rail.scrollWidth - rail.clientWidth);
+        const ratio = clamp(rail.scrollLeft / max, 0, 1);
+        if (rProg) rProg.style.setProperty('--rp', Math.max(.12, ratio).toFixed(3));
+      };
+      const stepBy = dir => {
+        const step = Math.max(240, rail.clientWidth * 0.65) * dir;
+        rail.scrollBy({ left: step, behavior: REDUCE ? 'auto' : 'smooth' });
+      };
+      rPrev?.addEventListener('click', () => stepBy(-1));
+      rNext?.addEventListener('click', () => stepBy(1));
+      rail.addEventListener('scroll', updateRailProg, { passive: true });
+      rail.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); }
+      });
+      updateRailProg();
+    }
+  })();
 
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (pModal && pModal.classList.contains('is-open')) { closePoster(); return; }
       if (vModal && vModal.classList.contains('is-open')) { closeVideo(); return; }
+      if (csModal && csModal.classList.contains('is-open')) { closeCase(); return; }
       if (sModal && sModal.classList.contains('is-open')) { closeShowreel(); return; }
       if (wModal && wModal.classList.contains('is-open')) { closeWebModal(); return; }
       if (cModal && cModal.classList.contains('is-open')) cModal.classList.remove('is-open');
+    } else if (pModal && pModal.classList.contains('is-open')) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); openPoster(pIdx - 1, activeLightboxList); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); openPoster(pIdx + 1, activeLightboxList); }
+    } else if (csModal && csModal.classList.contains('is-open') && (!vModal?.classList.contains('is-open')) && (!pModal?.classList.contains('is-open'))) {
+      if (e.key === 'ArrowLeft') openCase(csIdx - 1);
+      if (e.key === 'ArrowRight') openCase(csIdx + 1);
     }
   });
 }
