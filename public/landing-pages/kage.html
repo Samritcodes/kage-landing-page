@@ -1942,11 +1942,11 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .sn-video-fallback.is-active{ z-index:3; background:rgba(5,7,10,.96); }
 .sn-video-fallback-in{ display:flex; flex-direction:column; align-items:center; gap:12px; max-width:28ch; }
 .sn-poster-frame-wrap{
-  max-height:80vh; max-width:90vw; border:1px solid var(--line); background:#05070a;
+  max-height:72vh; max-width:90vw; border:1px solid var(--line); background:#05070a;
   display:grid; place-items:center; overflow:hidden; box-shadow:0 36px 90px rgba(0,0,0,.85);
 }
 .sn-poster-frame-wrap img{
-  max-height:80vh; max-width:90vw; width:auto; height:auto; display:block; object-fit:contain;
+  max-height:72vh; max-width:90vw; width:auto; height:auto; display:block; object-fit:contain;
 }
 .sn-media-controls{
   width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
@@ -2256,6 +2256,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     <!-- TODO(owner): Confirm brand assignment for Unassigned posters (13, 14, 17, 19) and public display approval for PureSpace Studio, NJ Interior, and Sunita's Physiotherapy Clinic & Rehabilitation Center -->
     <div class="sn-vi-filters" id="sn-vi-filters" aria-label="Poster gallery filters">
       <div class="sn-vi-filter-row" role="group" aria-label="Filter by brand" id="sn-filter-brands"></div>
+      <div class="sn-vi-filter-row" role="group" aria-label="Filter by industry" id="sn-filter-industries"></div>
       <div class="sn-vi-filter-row" role="group" aria-label="Filter by type" id="sn-filter-types"></div>
       <div class="sn-vi-filter-status">
         <span id="sn-vi-count" aria-live="polite">Showing 25 posters</span>
@@ -6918,6 +6919,10 @@ function wireMediaGalleries() {
     'NJ Interior',
     "Sunita's Physiotherapy Clinic & Rehabilitation Center"
   ];
+  const INDUSTRIES = [
+    'Interior design',
+    'Healthcare'
+  ];
   const TYPES = [
     'Promotional poster',
     'Social creative',
@@ -7152,9 +7157,10 @@ function wireMediaGalleries() {
   bindFocusTrap(cModal);
   bindFocusTrap(csModal);
 
-  /* Brand & Type Filterable Poster Gallery inside #cat-visual-identity */
+  /* Brand, Industry & Type Filterable Poster Gallery inside #cat-visual-identity */
   (function wirePosterArchive() {
     const brandBar = $('#sn-filter-brands');
+    const industryBar = $('#sn-filter-industries');
     const typeBar = $('#sn-filter-types');
     const topWrap = $('#sn-vi-spotlight');
     const topGrid = $('#sn-vi-top-grid');
@@ -7162,9 +7168,10 @@ function wireMediaGalleries() {
     const countEl = $('#sn-vi-count');
     const resetBtn = $('#sn-vi-reset');
     const openLbBtn = $('#sn-vi-open-lightbox');
-    if (!brandBar || !typeBar || !galleryEl) return;
+    if (!brandBar || !industryBar || !typeBar || !galleryEl) return;
 
     let selectedBrand = 'all';
+    let selectedIndustry = 'all';
     let selectedType = 'all';
 
     function createPosterCard(p, listForModal, eagerMask) {
@@ -7261,6 +7268,18 @@ function wireMediaGalleries() {
         brandBar.appendChild(makeChip(b, c, selectedBrand === b, () => { selectedBrand = b; updateGallery(); }));
       });
 
+      industryBar.innerHTML = '';
+      const iLbl = document.createElement('span');
+      iLbl.className = 'sn-vi-filter-label';
+      iLbl.textContent = 'Industry';
+      industryBar.appendChild(iLbl);
+      industryBar.appendChild(makeChip('All', POSTERS.length, selectedIndustry === 'all', () => { selectedIndustry = 'all'; updateGallery(); }));
+      INDUSTRIES.forEach(ind => {
+        const c = POSTERS.filter(p => p.industry === ind).length;
+        if (!c) return;
+        industryBar.appendChild(makeChip(ind, c, selectedIndustry === ind, () => { selectedIndustry = ind; updateGallery(); }));
+      });
+
       typeBar.innerHTML = '';
       const tLbl = document.createElement('span');
       tLbl.className = 'sn-vi-filter-label';
@@ -7279,6 +7298,7 @@ function wireMediaGalleries() {
         if (selectedBrand !== 'all') {
           if (p.brand === 'Unassigned' || p.brand !== selectedBrand) return false;
         }
+        if (selectedIndustry !== 'all' && p.industry !== selectedIndustry) return false;
         if (selectedType !== 'all' && p.type !== selectedType) return false;
         return true;
       });
@@ -7287,7 +7307,7 @@ function wireMediaGalleries() {
     function updateGallery() {
       renderFilterBars();
       const filtered = currentMatches();
-      const isDefault = selectedBrand === 'all' && selectedType === 'all';
+      const isDefault = selectedBrand === 'all' && selectedIndustry === 'all' && selectedType === 'all';
       if (topWrap) topWrap.classList.toggle('is-hidden', !isDefault);
       if (countEl) {
         countEl.textContent = isDefault
@@ -7306,12 +7326,12 @@ function wireMediaGalleries() {
       if (!filtered.length) {
         const empty = document.createElement('div');
         empty.className = 'sn-vi-empty';
-        empty.innerHTML = '<p style="margin:0 0 12px">No posters match the current Brand and Type selection.</p>';
+        empty.innerHTML = '<p style="margin:0 0 12px">No posters match the current Brand, Industry, and Type selection.</p>';
         const rb = document.createElement('button');
         rb.type = 'button';
         rb.className = 'sn-vi-reset';
         rb.textContent = 'Show All Posters';
-        rb.addEventListener('click', () => { selectedBrand = 'all'; selectedType = 'all'; updateGallery(); });
+        rb.addEventListener('click', () => { selectedBrand = 'all'; selectedIndustry = 'all'; selectedType = 'all'; updateGallery(); });
         empty.appendChild(rb);
         galleryEl.appendChild(empty);
         return;
@@ -7381,8 +7401,9 @@ function wireMediaGalleries() {
     }
 
     wireArrowChipRow(brandBar);
+    wireArrowChipRow(industryBar);
     wireArrowChipRow(typeBar);
-    resetBtn?.addEventListener('click', () => { selectedBrand = 'all'; selectedType = 'all'; updateGallery(); });
+    resetBtn?.addEventListener('click', () => { selectedBrand = 'all'; selectedIndustry = 'all'; selectedType = 'all'; updateGallery(); });
     openLbBtn?.addEventListener('click', () => {
       const list = currentMatches();
       if (list.length) openPoster(list[0].id, list);
