@@ -2262,13 +2262,13 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
       </div>
     </div>
 
-    <!-- TODO(owner): Confirm brand assignment for Unassigned posters (13, 14, 17, 19) and public display approval for PureSpace Studio, NJ Interior, and Sunita's Physiotherapy Clinic & Rehabilitation Center -->
+    <!-- TODO(owner): Confirm public display approval for PureSpace Studio, NJ Interior, and Sunita's Physiotherapy Clinic & Rehabilitation Center. Note: posters 13, 14, 17, 19 remain unassigned and are intentionally hidden from the gallery and modal while keeping their optimized files in the repo. -->
     <div class="sn-vi-filters" id="sn-vi-filters" aria-label="Poster gallery filters">
       <div class="sn-vi-filter-row" role="group" aria-label="Filter by brand" id="sn-filter-brands"></div>
       <div class="sn-vi-filter-row" role="group" aria-label="Filter by industry" id="sn-filter-industries"></div>
       <div class="sn-vi-filter-row" role="group" aria-label="Filter by type" id="sn-filter-types"></div>
       <div class="sn-vi-filter-status">
-        <span id="sn-vi-count" aria-live="polite">Showing 25 posters</span>
+        <span id="sn-vi-count" aria-live="polite">Showing 21 posters</span>
         <button type="button" class="sn-vi-reset" id="sn-vi-reset" hidden data-cursor>Reset Filters</button>
       </div>
     </div>
@@ -6964,12 +6964,8 @@ function wireMediaGalleries() {
     { id: 'poster-25', brand: 'NJ Interior', type: 'Ad graphic', industry: 'Interior design', setId: 'nj-illustrated', setTitle: 'NJ Interior — Illustrated Lifestyle Campaign', setNote: 'Stylized illustrated ad graphics and standalone covers across bedrooms, kitchens, and wardrobes.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Illustrated couple beside circular lit mirror vanity and wardrobe shelving with Get Quote Now button' },
 
     { id: 'poster-06', brand: "Sunita's Physiotherapy Clinic & Rehabilitation Center", type: 'Promotional poster', industry: 'Healthcare', setId: 'sunita-care', setTitle: "Sunita's Physiotherapy Clinic — Healthcare Services", setNote: 'Patient rehabilitation awareness and inpatient facility posters.', rank: 3, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Physiotherapist guiding seated patient knee exercise with clinic logo and Heal Smarter headline' },
-    { id: 'poster-07', brand: "Sunita's Physiotherapy Clinic & Rehabilitation Center", type: 'Promotional poster', industry: 'Healthcare', setId: 'sunita-care', setTitle: "Sunita's Physiotherapy Clinic — Healthcare Services", setNote: 'Patient rehabilitation awareness and inpatient facility posters.', rank: null, w: 800, h: 1067, lw: 1086, lh: 1448, alt: 'Patient room interior with five room facility icons and Sunita Physiotherapy Clinic branding' },
-
-    { id: 'poster-13', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1080, lh: 1350, alt: 'Bedroom with upholstered bed and backlit glass wardrobe under Hinglish copy' },
-    { id: 'poster-14', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Beige and black modular kitchen lit by warm LED strips under Hinglish copy' },
-    { id: 'poster-17', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Platform bedroom with green curtains and beige wardrobe under Hinglish copy' },
-    { id: 'poster-19', brand: 'Unassigned', type: 'Social creative', industry: 'Interior design', setId: 'unassigned-interior', setTitle: 'Unassigned — Hinglish Interior Social Creatives', setNote: 'Interior social creatives shown under All only; brand assignment pending owner confirmation.', rank: null, w: 800, h: 1000, lw: 1122, lh: 1402, alt: 'Marble dining table room with diamond-grid mirror wall under Hinglish headline' }
+    { id: 'poster-07', brand: "Sunita's Physiotherapy Clinic & Rehabilitation Center", type: 'Promotional poster', industry: 'Healthcare', setId: 'sunita-care', setTitle: "Sunita's Physiotherapy Clinic — Healthcare Services", setNote: 'Patient rehabilitation awareness and inpatient facility posters.', rank: null, w: 800, h: 1067, lw: 1086, lh: 1448, alt: 'Patient room interior with five room facility icons and Sunita Physiotherapy Clinic branding' }
+    /* TODO(owner): Posters poster-13, poster-14, poster-17, and poster-19 are unassigned and hidden from the gallery and modal while keeping their image files in the repo. */
   ];
 
   const TOP_EIGHT_IDS = ['poster-01', 'poster-02', 'poster-06', 'poster-20', 'poster-10', 'poster-04', 'poster-18', 'poster-24'];
@@ -7304,9 +7300,7 @@ function wireMediaGalleries() {
 
     function currentMatches() {
       return POSTERS.filter(p => {
-        if (selectedBrand !== 'all') {
-          if (p.brand === 'Unassigned' || p.brand !== selectedBrand) return false;
-        }
+        if (selectedBrand !== 'all' && p.brand !== selectedBrand) return false;
         if (selectedIndustry !== 'all' && p.industry !== selectedIndustry) return false;
         if (selectedType !== 'all' && p.type !== selectedType) return false;
         return true;
@@ -7347,7 +7341,7 @@ function wireMediaGalleries() {
       }
 
       const brandOrder = selectedBrand === 'all'
-        ? ['PureSpace Studio', 'NJ Interior', "Sunita's Physiotherapy Clinic & Rehabilitation Center", 'Unassigned']
+        ? ['PureSpace Studio', 'NJ Interior', "Sunita's Physiotherapy Clinic & Rehabilitation Center"]
         : [selectedBrand];
 
       brandOrder.forEach(brandName => {
